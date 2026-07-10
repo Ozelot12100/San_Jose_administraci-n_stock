@@ -169,152 +169,160 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildStatsCards(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
-      childAspectRatio: 1.4,
-      children: [
-        FutureBuilder<int>(
-          future: InsumoService().getInsumos().then((list) => list.length),
-          builder: (context, snapshot) {
-            return _buildStatCard(
-              title: 'Total Insumos',
-              icon: Icons.inventory,
-              color: Colors.blue,
-              valueBuilder: (_) => snapshot.connectionState == ConnectionState.waiting
-                  ? const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-                  : Text(
-                      (snapshot.data ?? 0).toString(),
-                      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                    ),
-            );
-          },
-        ),
-        FutureBuilder<int>(
-          future: MovimientoService().getMovimientos().then((list) {
-            final hoy = DateTime.now();
-            return list.where((m) =>
-              m.fecha.year == hoy.year &&
-              m.fecha.month == hoy.month &&
-              m.fecha.day == hoy.day
-            ).length;
-          }),
-          builder: (context, snapshot) {
-            return _buildStatCard(
-              title: 'Movimientos Hoy',
-              icon: Icons.swap_horiz,
-              color: Colors.orange,
-              valueBuilder: (_) => snapshot.connectionState == ConnectionState.waiting
-                  ? const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-                  : Text(
-                      (snapshot.data ?? 0).toString(),
-                      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                    ),
-            );
-          },
-        ),
-        FutureBuilder<int>(
-          future: InsumoService().getInsumos().then((list) => list.where((i) => i.stock < i.stockMinimo).length),
-          builder: (context, snapshot) {
-            return _buildStatCard(
-              title: 'Alertas Stock',
-              icon: Icons.warning,
-              color: Colors.red,
-              valueBuilder: (_) => snapshot.connectionState == ConnectionState.waiting
-                  ? const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-                  : Text(
-                      (snapshot.data ?? 0).toString(),
-                      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                    ),
-            );
-          },
-        ),
-        FutureBuilder<int>(
-          future: ProveedorService().getProveedores().then((list) => list.length),
-          builder: (context, snapshot) {
-            return _buildStatCard(
-              title: 'Proveedores',
-              icon: Icons.local_shipping,
-              color: Colors.purple,
-              valueBuilder: (_) => snapshot.connectionState == ConnectionState.waiting
-                  ? const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-                  : Text(
-                      (snapshot.data ?? 0).toString(),
-                      style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                    ),
-            );
-          },
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        int crossAxisCount = 2;
+        double aspectRatio = 1.1;
+        if (constraints.maxWidth > 700) {
+          crossAxisCount = 4;
+          aspectRatio = 1.2;
+        }
+        return GridView.count(
+          crossAxisCount: crossAxisCount,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 16,
+          childAspectRatio: aspectRatio,
+          children: [
+            FutureBuilder<int>(
+              future: InsumoService().getInsumos().then((list) => list.length),
+              builder: (context, snapshot) {
+                return _buildStatCard(
+                  title: 'Total Insumos',
+                  icon: Icons.inventory,
+                  color: Colors.blue,
+                  valueBuilder: (_) => snapshot.connectionState == ConnectionState.waiting
+                      ? const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)))
+                      : Text(
+                          (snapshot.data ?? 0).toString(),
+                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                        ),
+                );
+              },
+            ),
+            FutureBuilder<int>(
+              future: MovimientoService().getMovimientos().then((list) {
+                final hoy = DateTime.now();
+                return list.where((m) =>
+                  m.fecha.year == hoy.year &&
+                  m.fecha.month == hoy.month &&
+                  m.fecha.day == hoy.day
+                ).length;
+              }),
+              builder: (context, snapshot) {
+                return _buildStatCard(
+                  title: 'Movimientos Hoy',
+                  icon: Icons.swap_horiz,
+                  color: Colors.orange,
+                  valueBuilder: (_) => snapshot.connectionState == ConnectionState.waiting
+                      ? const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)))
+                      : Text(
+                          (snapshot.data ?? 0).toString(),
+                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                        ),
+                );
+              },
+            ),
+            FutureBuilder<int>(
+              future: InsumoService().getInsumos().then((list) => list.where((i) => i.stock < i.stockMinimo).length),
+              builder: (context, snapshot) {
+                return _buildStatCard(
+                  title: 'Alertas Stock',
+                  icon: Icons.warning,
+                  color: Colors.red,
+                  valueBuilder: (_) => snapshot.connectionState == ConnectionState.waiting
+                      ? const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)))
+                      : Text(
+                          (snapshot.data ?? 0).toString(),
+                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                        ),
+                );
+              },
+            ),
+            FutureBuilder<int>(
+              future: ProveedorService().getProveedores().then((list) => list.length),
+              builder: (context, snapshot) {
+                return _buildStatCard(
+                  title: 'Proveedores',
+                  icon: Icons.local_shipping,
+                  color: Colors.purple,
+                  valueBuilder: (_) => snapshot.connectionState == ConnectionState.waiting
+                      ? const Center(child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)))
+                      : Text(
+                          (snapshot.data ?? 0).toString(),
+                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                        ),
+                );
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 
   Widget _buildQuickAccess(BuildContext context) {
+    final quickActions = [
+      {
+        'title': 'Nuevo Insumo',
+        'icon': Icons.add_circle,
+        'color': Colors.blue,
+        'onTap': () => widget.onNavigate?.call(2),
+      },
+      {
+        'title': 'Nueva Entrada',
+        'icon': Icons.input,
+        'color': Colors.green,
+        'onTap': () => widget.onNavigate?.call(4),
+      },
+      {
+        'title': 'Nueva Salida',
+        'icon': Icons.output,
+        'color': Colors.red,
+        'onTap': () => widget.onNavigate?.call(4),
+      },
+      {
+        'title': 'Generar Reporte',
+        'icon': Icons.bar_chart,
+        'color': Colors.purple,
+        'onTap': () => widget.onNavigate?.call(5),
+      },
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Accesos Rápidos',
-          style: Theme.of(context).textTheme.titleLarge,
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Accesos Rápidos',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                  letterSpacing: 1.2,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         Row(
-          children: [
-            Expanded(
+          children: quickActions.map((action) => Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
               child: _buildQuickAccessCard(
                 context,
-                title: 'Nuevo Insumo',
-                icon: Icons.add_circle,
-                color: Colors.blue,
-                onTap: () {
-                  widget.onNavigate?.call(2); // InsumosScreen
-                },
+                title: action['title'] as String,
+                icon: action['icon'] as IconData,
+                color: action['color'] as Color,
+                onTap: action['onTap'] as VoidCallback,
               ),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _buildQuickAccessCard(
-                context,
-                title: 'Nueva Entrada',
-                icon: Icons.input,
-                color: Colors.green,
-                onTap: () {
-                  widget.onNavigate?.call(4); // MovimientosScreen
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _buildQuickAccessCard(
-                context,
-                title: 'Nueva Salida',
-                icon: Icons.output,
-                color: Colors.red,
-                onTap: () {
-                  widget.onNavigate?.call(4); // MovimientosScreen
-                },
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _buildQuickAccessCard(
-                context,
-                title: 'Generar Reporte',
-                icon: Icons.bar_chart,
-                color: Colors.purple,
-                onTap: () {
-                  widget.onNavigate?.call(5); // ReportesScreen
-                },
-              ),
-            ),
-          ],
+          )).toList(),
         ),
       ],
     );
@@ -351,126 +359,137 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildRecentActivity(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0),
-          child: Text(
-            'Actividad Reciente',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.primary,
-              letterSpacing: 1.2,
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            child: Text(
+              'Actividad Reciente',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.primary,
+                letterSpacing: 1.2,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
           ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 240,
-          child: Consumer<MovimientoProvider>(
-            builder: (context, provider, _) {
-              if (provider.isLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              
-              if (provider.error != null) {
-                return Center(child: Text('Error: ${provider.error}'));
-              }
-              
-              final movimientos = provider.movimientos;
-              if (movimientos.isEmpty) {
-                return const Center(child: Text('No hay movimientos recientes'));
-              }
-              
-              // Mostrar solo los últimos 5 movimientos
-              final recentMovimientos = movimientos.take(5).toList();
-              
-              return Card(
-                elevation: 2,
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: recentMovimientos.length,
-                  separatorBuilder: (context, index) => const Divider(),
-                  itemBuilder: (context, index) {
-                    final movimiento = recentMovimientos[index];
-                    return ListTile(
-                      leading: Icon(
-                        movimiento.tipo == 'entrada' ? Icons.add_circle : Icons.remove_circle,
-                        color: movimiento.tipo == 'entrada' ? Colors.green : Colors.red,
-                        size: 32,
-                      ),
-                      title: Text(
-                        '${movimiento.tipo == 'entrada' ? 'Entrada' : 'Salida'} de ${movimiento.cantidad} ${movimiento.insumo?.nombreInsumo ?? 'unidades'}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text(
-                        '${provider.formatFecha(movimiento.fecha)} - Área: ${movimiento.area?.nombreArea ?? 'N/A'}',
-                      ),
-                      dense: true,
-                    );
-                  },
-                ),
-              );
-            },
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 240,
+            child: Consumer<MovimientoProvider>(
+              builder: (context, provider, _) {
+                if (provider.isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (provider.error != null) {
+                  return Center(child: Text('Error: ${provider.error}'));
+                }
+                final movimientos = provider.movimientos;
+                if (movimientos.isEmpty) {
+                  return const Center(child: Text('No hay movimientos recientes'));
+                }
+                final recentMovimientos = movimientos.take(5).toList();
+                return Card(
+                  elevation: 2,
+                  margin: const EdgeInsets.symmetric(vertical: 8),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(12),
+                    itemCount: recentMovimientos.length,
+                    separatorBuilder: (context, index) => const Divider(),
+                    itemBuilder: (context, index) {
+                      final movimiento = recentMovimientos[index];
+                      return ListTile(
+                        leading: Icon(
+                          movimiento.tipo == 'entrada' ? Icons.add_circle : Icons.remove_circle,
+                          color: movimiento.tipo == 'entrada' ? Colors.green : Colors.red,
+                          size: 32,
+                        ),
+                        title: Text(
+                          '${movimiento.tipo == 'entrada' ? 'Entrada' : 'Salida'} de ${movimiento.cantidad} ${movimiento.insumo?.nombreInsumo ?? 'unidades'}',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          '${provider.formatFecha(movimiento.fecha)} - Área: ${movimiento.area?.nombreArea ?? 'N/A'}',
+                        ),
+                        dense: true,
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildLowStockWarning(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0),
-          child: Text(
-            'Alertas de Stock',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.error,
-              letterSpacing: 1.2,
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.errorContainer.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            child: Text(
+              'Alertas de Stock',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.error,
+                letterSpacing: 1.2,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
           ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: 300,
-          child: FutureBuilder<List<Insumo>>(
-            future: InsumoService().getInsumos().then((list) => list.where((i) => i.stock < i.stockMinimo).toList()),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return Center(child: Text('Error al cargar alertas: ${snapshot.error}'));
-              }
-              final alertas = snapshot.data ?? [];
-              if (alertas.isEmpty) {
-                return const Center(child: Text('No hay alertas de stock bajo', style: TextStyle(fontSize: 18)));
-              }
-              return ListView.builder(
-                itemCount: alertas.length,
-                itemBuilder: (context, index) {
-                  final insumo = alertas[index];
-                  final alerta = AlertaStock(
-                    insumo: insumo,
-                    stockMinimo: insumo.stockMinimo,
-                    stockActual: insumo.stock,
-                    porcentajeStock: insumo.stockMinimo > 0 ? (insumo.stock / insumo.stockMinimo) * 100 : 0,
-                    esUrgente: insumo.stockMinimo > 0 ? (insumo.stock / insumo.stockMinimo) * 100 < 10 : false,
-                  );
-                  return AlertaStockCard(alerta: alerta);
-                },
-              );
-            },
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 300,
+            child: FutureBuilder<List<Insumo>>(
+              future: InsumoService().getInsumos().then((list) => list.where((i) => i.stock < i.stockMinimo).toList()),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error al cargar alertas: ${snapshot.error}'));
+                }
+                final alertas = snapshot.data ?? [];
+                if (alertas.isEmpty) {
+                  return const Center(child: Text('No hay alertas de stock bajo', style: TextStyle(fontSize: 18)));
+                }
+                return ListView.builder(
+                  itemCount: alertas.length,
+                  itemBuilder: (context, index) {
+                    final insumo = alertas[index];
+                    final alerta = AlertaStock(
+                      insumo: insumo,
+                      stockMinimo: insumo.stockMinimo,
+                      stockActual: insumo.stock,
+                      porcentajeStock: insumo.stockMinimo > 0 ? (insumo.stock / insumo.stockMinimo) * 100 : 0,
+                      esUrgente: insumo.stockMinimo > 0 ? (insumo.stock / insumo.stockMinimo) * 100 < 10 : false,
+                    );
+                    return AlertaStockCard(alerta: alerta);
+                  },
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 } 

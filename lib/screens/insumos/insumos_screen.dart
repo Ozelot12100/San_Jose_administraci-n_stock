@@ -284,7 +284,19 @@ class InsumosScreen extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (isLowStock)
-                            const Icon(Icons.warning, color: Colors.red),
+                            Row(
+                              children: [
+                                const Icon(Icons.warning, color: Colors.red),
+                                SizedBox(width: 4),
+                                Text(
+                                  '¡Stock bajo!',
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
                           IconButton(
                             icon: const Icon(Icons.delete, color: Colors.red),
                             tooltip: 'Eliminar',
