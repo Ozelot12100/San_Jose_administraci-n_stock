@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/widgets/async_value_view.dart';
+import '../../../shared/widgets/ui.dart';
 import 'sesion_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -42,38 +43,42 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tema = Theme.of(context);
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Image.asset('assets/images/logo_sanjose.png',
-                          height: 84,
-                          errorBuilder: (_, __, ___) => const Icon(
-                              Icons.local_hospital_outlined,
-                              size: 84)),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Inventario San José',
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: TarjetaApp(
+              padding: const EdgeInsets.all(32),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(child: MarcaSanJose(compacta: true)),
+                    const SizedBox(height: 20),
+                    Text('Inventario San José',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 24),
-                      TextFormField(
+                        style: tema.textTheme.headlineSmall
+                            ?.copyWith(color: tema.colorScheme.primary)),
+                    const SizedBox(height: 4),
+                    Text('Acceso al sistema de gestión',
+                        textAlign: TextAlign.center,
+                        style: tema.textTheme.bodyMedium?.copyWith(
+                          color: tema.colorScheme.onSurfaceVariant,
+                        )),
+                    const SizedBox(height: 28),
+                    _Campo(
+                      etiqueta: 'Correo electrónico',
+                      child: TextFormField(
+                        key: const Key('campo_email'),
                         controller: _emailCtrl,
                         decoration: const InputDecoration(
-                          labelText: 'Correo electrónico',
-                          prefixIcon: Icon(Icons.mail_outline),
+                          hintText: 'usuario@clinicasanjose.com',
+                          prefixIcon: Icon(Icons.mail_outline, size: 20),
                         ),
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [AutofillHints.username],
@@ -82,16 +87,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ? 'Escribe un correo válido'
                             : null,
                       ),
-                      const SizedBox(height: 12),
-                      TextFormField(
+                    ),
+                    const SizedBox(height: 16),
+                    _Campo(
+                      etiqueta: 'Contraseña',
+                      child: TextFormField(
+                        key: const Key('campo_password'),
                         controller: _passwordCtrl,
                         decoration: InputDecoration(
-                          labelText: 'Contraseña',
-                          prefixIcon: const Icon(Icons.lock_outline),
+                          prefixIcon: const Icon(Icons.lock_outline, size: 20),
                           suffixIcon: IconButton(
-                            icon: Icon(_ocultar
-                                ? Icons.visibility_off
-                                : Icons.visibility),
+                            tooltip: _ocultar ? 'Mostrar' : 'Ocultar',
+                            icon: Icon(
+                                _ocultar
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                size: 20),
                             onPressed: () =>
                                 setState(() => _ocultar = !_ocultar),
                           ),
@@ -103,25 +114,56 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ? 'Escribe tu contraseña'
                             : null,
                       ),
-                      const SizedBox(height: 20),
-                      FilledButton(
-                        onPressed: _enviando ? null : _entrar,
-                        child: _enviando
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2))
-                            : const Text('Iniciar sesión'),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 28),
+                    FilledButton(
+                      onPressed: _enviando ? null : _entrar,
+                      child: _enviando
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white))
+                          : const Text('Iniciar sesión'),
+                    ),
+                    const SizedBox(height: 16),
+                    // Sin "¿olvidaste tu contraseña?": no hay recuperación por
+                    // correo. Es el administrador quien restablece contraseñas.
+                    Text(
+                      '¿Olvidaste tu contraseña? Pídele a un administrador '
+                      'que la restablezca.',
+                      textAlign: TextAlign.center,
+                      style: tema.textTheme.bodySmall,
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Etiqueta siempre visible sobre el campo: el sistema de diseño lo exige para
+/// evitar perder el contexto durante la captura de datos.
+class _Campo extends StatelessWidget {
+  const _Campo({required this.etiqueta, required this.child});
+  final String etiqueta;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6, left: 2),
+          child: Text(etiqueta, style: Theme.of(context).textTheme.labelMedium),
+        ),
+        child,
+      ],
     );
   }
 }

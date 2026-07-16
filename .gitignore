@@ -58,3 +58,5 @@ Migracion/backups/
 legacy_backup*.sql
 
 Migracion/out/
+
+stitch_inventario_san_jos_ux_design.zip

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/widgets/async_value_view.dart';
+import '../../../shared/widgets/ui.dart';
 import '../data/catalogos_repo.dart';
 import '../domain/proveedor.dart';
 
@@ -13,6 +14,7 @@ class ProveedoresScreen extends ConsumerWidget {
     final proveedores = ref.watch(proveedoresTodosProvider);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _mostrarForm(context, ref),
         icon: const Icon(Icons.add),
@@ -21,45 +23,42 @@ class ProveedoresScreen extends ConsumerWidget {
       body: AsyncValueView(
         valor: proveedores,
         alReintentar: () => ref.invalidate(proveedoresTodosProvider),
-        datos: (lista) => lista.isEmpty
-            ? const Center(child: Text('Sin proveedores.'))
-            : ListView.builder(
-                padding: const EdgeInsets.only(top: 8, bottom: 88),
-                itemCount: lista.length,
-                itemBuilder: (_, i) {
-                  final p = lista[i];
-                  return Card(
-                    child: ListTile(
-                      leading: Icon(Icons.local_shipping_outlined,
-                          color: p.activo
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).disabledColor),
-                      title: Text(p.nombre),
-                      subtitle: Text([
-                        if (p.telefono != null) p.telefono!,
-                        if (p.direccion != null) p.direccion!,
-                        if (!p.activo) 'INACTIVO',
-                      ].join(' · ')),
-                      onTap: () => _mostrarForm(context, ref, proveedor: p),
-                      trailing: Switch(
-                        value: p.activo,
-                        onChanged: (v) async {
-                          try {
-                            await ref
-                                .read(catalogosRepoProvider)
-                                .activarProveedor(p.id, v);
-                            ref
-                              ..invalidate(proveedoresTodosProvider)
-                              ..invalidate(proveedoresProvider);
-                          } catch (e) {
-                            if (context.mounted) mostrarError(context, e);
-                          }
-                        },
+        datos: (lista) => ListView(
+          padding: const EdgeInsets.only(bottom: 88),
+          children: [
+            ContenidoPagina(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const EncabezadoPagina(
+                    titulo: 'Proveedores',
+                    subtitulo: 'Quién surte cada insumo. '
+                        'Desactivar conserva el historial de compras.',
+                  ),
+                  if (lista.isEmpty)
+                    TarjetaApp(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 40, horizontal: 16),
+                      child: Center(
+                        child: Text('Aún no hay proveedores.',
+                            style: Theme.of(context).textTheme.bodyMedium),
                       ),
-                    ),
-                  );
-                },
+                    )
+                  else
+                    for (final p in lista)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _TarjetaProveedor(
+                          proveedor: p,
+                          onEditar: () =>
+                              _mostrarForm(context, ref, proveedor: p),
+                        ),
+                      ),
+                ],
               ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -69,6 +68,76 @@ class ProveedoresScreen extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (_) => _ProveedorFormDialog(proveedor: proveedor),
+    );
+  }
+}
+
+class _TarjetaProveedor extends ConsumerWidget {
+  const _TarjetaProveedor({required this.proveedor, required this.onEditar});
+  final Proveedor proveedor;
+  final VoidCallback onEditar;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tema = Theme.of(context);
+    final detalles = [
+      if (proveedor.telefono?.isNotEmpty ?? false) proveedor.telefono!,
+      if (proveedor.direccion?.isNotEmpty ?? false) proveedor.direccion!,
+    ].join(' · ');
+
+    return TarjetaApp(
+      onTap: onEditar,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: proveedor.activo
+                  ? tema.colorScheme.primaryContainer
+                  : tema.colorScheme.surfaceContainerHigh,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.local_shipping_outlined,
+                size: 20,
+                color: proveedor.activo
+                    ? tema.colorScheme.primary
+                    : tema.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(proveedor.nombre,
+                    style: tema.textTheme.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+                Text(detalles.isEmpty ? 'Sin datos de contacto' : detalles,
+                    style: tema.textTheme.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+          Switch(
+            value: proveedor.activo,
+            onChanged: (v) async {
+              try {
+                await ref
+                    .read(catalogosRepoProvider)
+                    .activarProveedor(proveedor.id, v);
+                ref
+                  ..invalidate(proveedoresTodosProvider)
+                  ..invalidate(proveedoresProvider);
+              } catch (e) {
+                if (context.mounted) mostrarError(context, e);
+              }
+            },
+          ),
+        ],
+      ),
     );
   }
 }
