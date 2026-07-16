@@ -30,6 +30,12 @@ class InsumosRepo {
     return filas.map(Insumo.fromJson).toList();
   }
 
+  /// Crea o edita un insumo.
+  ///
+  /// El stock NUNCA se escribe directo: la BD lo impide desde 0005 (`grant`
+  /// por columna) porque un stock sin movimiento que lo explique rompe el
+  /// historial. Si el alta trae stock inicial, se registra como una entrada
+  /// por la RPC y queda constancia de dónde salió el material.
   Future<void> guardar({
     String? id,
     required String nombre,
@@ -37,7 +43,8 @@ class InsumosRepo {
     String? unidad,
     required int stockMinimo,
     String? idProveedor,
-    int? stockInicial,
+    int stockInicial = 0,
+    String? idAreaStockInicial,
   }) async {
     final perfil = _ref.read(perfilActualProvider);
     if (perfil == null) throw StateError('Sin sesión activa');
@@ -50,16 +57,30 @@ class InsumosRepo {
       'stock_minimo': stockMinimo,
       'id_proveedor': idProveedor,
     };
-    final tabla = _ref.read(supabaseProvider).from('insumos');
-    if (id == null) {
-      // El stock inicial solo se fija al CREAR; después, solo movimientos.
-      await tabla.insert({
-        ...datos,
-        'tenant_id': perfil.tenantId,
-        'stock': stockInicial ?? 0,
+    final cliente = _ref.read(supabaseProvider);
+
+    if (id != null) {
+      await cliente.from('insumos').update(datos).eq('id', id);
+      return;
+    }
+
+    final creado = await cliente
+        .from('insumos')
+        .insert({...datos, 'tenant_id': perfil.tenantId})
+        .select('id')
+        .single();
+
+    if (stockInicial > 0) {
+      if (idAreaStockInicial == null) {
+        throw ArgumentError('Falta el área del stock inicial');
+      }
+      await cliente.rpc('registrar_movimiento', params: {
+        'p_insumo': creado['id'],
+        'p_tipo': 'entrada',
+        'p_cantidad': stockInicial,
+        'p_area': idAreaStockInicial,
+        'p_observaciones': 'Stock inicial al dar de alta el insumo',
       });
-    } else {
-      await tabla.update(datos).eq('id', id);
     }
   }
 

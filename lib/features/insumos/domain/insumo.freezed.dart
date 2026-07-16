@@ -29,8 +29,8 @@ mixin _$Insumo {
   @JsonKey(name: 'stock_minimo')
   int get stockMinimo => throw _privateConstructorUsedError;
   @JsonKey(name: 'id_proveedor')
-  String? get idProveedor => throw _privateConstructorUsedError; // Nombre embebido desde PostgREST: proveedores(nombre)
-  @JsonKey(name: 'proveedores', fromJson: _nombreEmbebido)
+  String? get idProveedor => throw _privateConstructorUsedError;
+  @JsonKey(name: 'proveedores', readValue: _leerProveedor)
   String? get proveedorNombre => throw _privateConstructorUsedError;
   bool get activo => throw _privateConstructorUsedError;
 
@@ -56,7 +56,7 @@ abstract class $InsumoCopyWith<$Res> {
     int stock,
     @JsonKey(name: 'stock_minimo') int stockMinimo,
     @JsonKey(name: 'id_proveedor') String? idProveedor,
-    @JsonKey(name: 'proveedores', fromJson: _nombreEmbebido)
+    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
     String? proveedorNombre,
     bool activo,
   });
@@ -156,7 +156,7 @@ abstract class _$$InsumoImplCopyWith<$Res> implements $InsumoCopyWith<$Res> {
     int stock,
     @JsonKey(name: 'stock_minimo') int stockMinimo,
     @JsonKey(name: 'id_proveedor') String? idProveedor,
-    @JsonKey(name: 'proveedores', fromJson: _nombreEmbebido)
+    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
     String? proveedorNombre,
     bool activo,
   });
@@ -249,7 +249,7 @@ class _$InsumoImpl extends _Insumo {
     required this.stock,
     @JsonKey(name: 'stock_minimo') required this.stockMinimo,
     @JsonKey(name: 'id_proveedor') this.idProveedor,
-    @JsonKey(name: 'proveedores', fromJson: _nombreEmbebido)
+    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
     this.proveedorNombre,
     required this.activo,
   }) : super._();
@@ -273,9 +273,8 @@ class _$InsumoImpl extends _Insumo {
   @override
   @JsonKey(name: 'id_proveedor')
   final String? idProveedor;
-  // Nombre embebido desde PostgREST: proveedores(nombre)
   @override
-  @JsonKey(name: 'proveedores', fromJson: _nombreEmbebido)
+  @JsonKey(name: 'proveedores', readValue: _leerProveedor)
   final String? proveedorNombre;
   @override
   final bool activo;
@@ -343,7 +342,7 @@ abstract class _Insumo extends Insumo {
     required final int stock,
     @JsonKey(name: 'stock_minimo') required final int stockMinimo,
     @JsonKey(name: 'id_proveedor') final String? idProveedor,
-    @JsonKey(name: 'proveedores', fromJson: _nombreEmbebido)
+    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
     final String? proveedorNombre,
     required final bool activo,
   }) = _$InsumoImpl;
@@ -366,9 +365,9 @@ abstract class _Insumo extends Insumo {
   int get stockMinimo;
   @override
   @JsonKey(name: 'id_proveedor')
-  String? get idProveedor; // Nombre embebido desde PostgREST: proveedores(nombre)
+  String? get idProveedor;
   @override
-  @JsonKey(name: 'proveedores', fromJson: _nombreEmbebido)
+  @JsonKey(name: 'proveedores', readValue: _leerProveedor)
   String? get proveedorNombre;
   @override
   bool get activo;

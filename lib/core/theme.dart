@@ -188,6 +188,21 @@ abstract final class AppTheme {
         ),
       ),
 
+      // Por defecto M3 pinta el segmento activo con secondaryContainer, que en
+      // esta paleta es un cian casi fluorescente: gritaba más que la marca y en
+      // el diálogo de movimientos chocaba con el rojo que significa "salida".
+      // Seleccionado = índigo sólido, igual que la píldora del menú lateral.
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          minimumSize: const Size(0, 44),
+          selectedBackgroundColor: esquema.primary,
+          selectedForegroundColor: esquema.onPrimary,
+          foregroundColor: esquema.onSurfaceVariant,
+          side: BorderSide(color: colorBorde),
+          textStyle: _estilo(14, 500, null),
+        ),
+      ),
+
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: esquema.primary,
         foregroundColor: esquema.onPrimary,

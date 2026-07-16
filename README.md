@@ -18,14 +18,16 @@ despliegue en [Migracion/RUNBOOK_PRODUCCION.md](Migracion/RUNBOOK_PRODUCCION.md)
 | Backend | Supabase: Postgres 15+, Auth (JWT + bcrypt), Row Level Security, Edge Functions |
 | Multi-tenant | Columna `tenant_id` + políticas RLS: cada clínica solo ve sus datos |
 | Stock | RPC transaccional `registrar_movimiento` (`FOR UPDATE`, `CHECK stock >= 0`) |
-| Auditoría | `movimientos` es un ledger inmutable; correcciones vía tipo `ajuste` |
+| Auditoría | `movimientos` es un ledger inmutable; correcciones vía tipo `ajuste`. `insumos.stock` no es escribible desde el cliente (`grant` por columna en 0005): el saldo solo se mueve por las RPC, así que todo cambio queda en el historial |
 | Reportes | Generados en el cliente (PDF/CSV) con sanitización anti fórmula-injection |
 
 Reglas de negocio clave, **garantizadas por la base de datos** (no por el cliente):
 
 - Un **empleado** solo registra movimientos en **su área**; un **administrador** en cualquiera.
 - Solo administradores gestionan catálogos (insumos, áreas, proveedores) y usuarios.
-- El stock nunca queda negativo y cada cambio de stock deja movimiento.
+- El stock nunca queda negativo y **cada cambio de stock deja movimiento**, incluido
+  el stock inicial al dar de alta un insumo (entra como `entrada`). Ni siquiera un
+  administrador puede alterar el saldo sin dejar rastro.
 - Usuarios nuevos y restablecidos entran con **cambio de contraseña forzado**.
 - Desactivar un usuario le corta el acceso de inmediato.
 
@@ -39,8 +41,20 @@ supabase functions serve --no-verify-jwt   # sirve las Edge Functions (alta/rese
 flutter run -d chrome                 # la app apunta al stack local por defecto (lib/core/env.dart)
 ```
 
-Usuarios demo del seed local: `admin@sanjose.local` / `Admin123!` y
-`empleado@sanjose.local` / `Empleado123!`.
+El seed local (`supabase/seed.sql`) trae un inventario clínico **inventado** pero
+realista: 24 insumos, 5 áreas, 4 proveedores y ~3 meses de historial, con varios
+insumos bajo mínimo para ver las alertas. Se genera con aritmética determinista
+(sin `random()`), así que dos `db reset` dan los mismos datos y las capturas y
+reportes se pueden comparar entre ejecuciones.
+
+Usuarios demo del seed local:
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `admin@sanjose.local` | `Admin123!` | administrador |
+| `empleado@sanjose.local` | `Empleado123!` | empleado (Almacén) |
+| `enfermera@sanjose.local` | `Empleado123!` | empleado (Urgencias) |
+| `exempleado@sanjose.local` | `Empleado123!` | empleado **inactivo** (para ver la baja) |
 
 Verificación:
 

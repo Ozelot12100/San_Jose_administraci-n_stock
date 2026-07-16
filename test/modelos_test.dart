@@ -49,6 +49,26 @@ void main() {
     expect(insumo.bajoStock, isFalse);
   });
 
+  // La vista insumos_bajo_stock (la que alimenta las alertas del panel) no
+  // devuelve el join anidado sino una columna plana. Leer solo la anidada hacía
+  // que TODAS las alertas dijeran "sin proveedor" justo en la pantalla desde la
+  // que se pide material.
+  test('Insumo.fromJson lee el proveedor plano de la vista insumos_bajo_stock',
+      () {
+    final insumo = Insumo.fromJson(const {
+      'id': 'i3',
+      'nombre': 'Alcohol etílico 70%',
+      'unidad': 'botella',
+      'stock': 4,
+      'stock_minimo': 9,
+      'id_proveedor': 'p3',
+      'proveedor_nombre': 'Farmacéutica Vida S.A.',
+      'activo': true,
+    });
+    expect(insumo.proveedorNombre, 'Farmacéutica Vida S.A.');
+    expect(insumo.bajoStock, isTrue);
+  });
+
   test('Movimiento.fromJson parsea tipo, fecha UTC y nombres embebidos', () {
     final mov = Movimiento.fromJson(const {
       'id': 'm1',
