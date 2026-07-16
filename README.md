@@ -1,102 +1,76 @@
-# San Jose Sistema de Inventario
+# Inventario San José — PWA multi-clínica
 
-Sistema completo de inventario para clínicas, desarrollado en **Flutter** (frontend) y **ASP.NET Core** (backend).
+Sistema de inventario para clínicas: insumos, movimientos de stock, alertas,
+usuarios por rol y reportes. **Corre en cualquier móvil o PC desde un enlace**
+(PWA instalable), con datos y seguridad en **Supabase** (Postgres + Auth + RLS).
 
----
+## Arquitectura
 
-## Requisitos
+| Capa | Tecnología |
+|---|---|
+| Frontend | Flutter Web (PWA) · Riverpod · go_router · freezed |
+| Backend | Supabase: Postgres 15+, Auth (JWT + bcrypt), Row Level Security, Edge Functions |
+| Multi-tenant | Columna `tenant_id` + políticas RLS: cada clínica solo ve sus datos |
+| Stock | RPC transaccional `registrar_movimiento` (`FOR UPDATE`, `CHECK stock >= 0`) |
+| Auditoría | `movimientos` es un ledger inmutable; correcciones vía tipo `ajuste` |
+| Reportes | Generados en el cliente (PDF/CSV) con sanitización anti fórmula-injection |
 
-### **Frontend (Windows)**
-- Windows 10/11
-- No requiere instalación de Flutter para el usuario final (ya viene compilado)
-- Acceso a la red local donde esté el backend
+Reglas de negocio clave, **garantizadas por la base de datos** (no por el cliente):
 
-### **Backend**
-- Windows 10/11
-- [.NET 9.0 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/9.0) instalado
-- MySQL o MariaDB (para la base de datos)
+- Un **empleado** solo registra movimientos en **su área**; un **administrador** en cualquiera.
+- Solo administradores gestionan catálogos (insumos, áreas, proveedores) y usuarios.
+- El stock nunca queda negativo y cada cambio de stock deja movimiento.
+- Usuarios nuevos y restablecidos entran con **cambio de contraseña forzado**.
+- Desactivar un usuario le corta el acceso de inmediato.
 
----
+## Desarrollo local
 
-## Instalación
+Requisitos: Flutter 3.41+, Docker Desktop, [Supabase CLI](https://supabase.com/docs/guides/cli).
 
-### 1. **Clona el repositorio**
-```sh
-git clone https://github.com/Ozelot12100/San_Jose_administraci-n_stock.git
+```powershell
+supabase start                        # levanta Postgres+Auth locales, aplica supabase/migrations y seed.sql
+supabase functions serve --no-verify-jwt   # sirve las Edge Functions (alta/reset de usuarios)
+flutter run -d chrome                 # la app apunta al stack local por defecto (lib/core/env.dart)
 ```
 
----
+Usuarios demo del seed local: `admin@sanjose.local` / `Admin123!` y
+`empleado@sanjose.local` / `Empleado123!`.
 
-### 2. **Configura la base de datos**
-- Crea una base de datos llamada `clinica_san_jose` en tu servidor MySQL/MariaDB.
-- Modifica el archivo:
-  ```
-  Backend/SanJoseAPI/bin/Release/net9.0/win-x64/publish/appsettings.json
-  ```
-  Cambia la cadena de conexión según tus datos de usuario, contraseña y servidor.
+Verificación:
 
----
+```powershell
+flutter analyze ; flutter test        # análisis + suite (sanitizador CSV, modelos, login)
+# Suite SQL (aislamiento multi-tenant, RPC atómica, ledger inmutable):
+docker exec -i (docker ps --format '{{.Names}}' | Select-String supabase_db_San).ToString().Trim() `
+  psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < supabase/tests/verificacion.sql
+```
 
-### 3. **Instala y ejecuta el backend**
+## Build de producción (PWA)
 
-#### **Opción A: Usar el instalador**
-- Ejecuta el instalador generado con Inno Setup (si lo tienes).
-- Usa el acceso directo "Iniciar Backend San Jose" para arrancar el backend.
-- El backend escuchará en el puerto `5177` para toda la red local.
+```powershell
+flutter build web --release `
+  --dart-define=SUPABASE_URL=https://<proyecto>.supabase.co `
+  --dart-define=SUPABASE_ANON_KEY=<anon-o-publishable-key>
+```
 
-#### **Opción B: Manual**
-- Ve a:
-  ```
-  Backend/SanJoseAPI/bin/Release/net9.0/win-x64/publish
-  ```
-- Ejecuta en terminal:
-  ```sh
-  set ASPNETCORE_URLS=http://0.0.0.0:5177
-  SanJoseAPI.exe
-  ```
-- El backend estará disponible en:  
-  `http://<IP_DE_TU_PC>:5177`
+El resultado (`build/web/`) es estático: se hospeda en Cloudflare Pages, Vercel,
+Netlify o cualquier servidor de archivos. Despliegue completo y migración de los
+datos del sistema viejo: ver **[Migracion/RUNBOOK_PRODUCCION.md](Migracion/RUNBOOK_PRODUCCION.md)**.
 
----
+## Estructura del repo
 
-### 4. **Configura el frontend**
+```
+lib/                  frontend nuevo (features/<dominio>/{data,domain,presentation})
+supabase/migrations/  esquema, RLS y RPCs (fuente de verdad de la BD)
+supabase/functions/   Edge Functions: crear-usuario, resetear-contrasena
+supabase/tests/       suite SQL de verificación (11 checks)
+Migracion/            pipeline MySQL legacy -> Supabase + runbooks
+legacy/               sistema anterior archivado (Flutter desktop + API .NET + MySQL)
+```
 
-- Ve a:
-  ```
-  lib/config/api_config.dart
-  ```
-- Cambia la línea:
-  ```dart
-  static const String baseUrl = 'http://192.168.0.92:5177';
-  ```
-  por la IP de la PC donde corre el backend (debe ser accesible desde la red).
+## Multi-tenant: dar de alta otra clínica
 
----
-
-### 5. **Ejecuta el frontend (Windows)**
-
-- Ve a:
-  ```
-  build/windows/x64/runner/Release
-  ```
-- Ejecuta:
-  ```
-  san_jose_sistema_de_inventario.exe
-  ```
-- ¡Listo! Ya puedes usar el sistema.
-
----
-
-## Notas importantes
-
-- **Firewall:** Asegúrate de permitir el puerto `5177` en el firewall de Windows para conexiones entrantes.
-- **Usuarios:** El sistema viene con usuarios de ejemplo. Puedes crear, editar y eliminar usuarios desde la app.
-- **Soporte multiusuario:** Varias PCs pueden usar el frontend al mismo tiempo, siempre que apunten a la IP correcta del backend.
-
----
-
-## Soporte
-
-Si tienes dudas o problemas, abre un issue en este repositorio o contacta al desarrollador.
-
----
+1. Insertar el tenant: `insert into tenants (nombre, slug) values ('Clínica X', 'clinica-x');`
+2. Crear su primer administrador (panel de Supabase Auth o Edge Function) con
+   perfil `rol = 'administrador'` y ese `tenant_id`.
+3. Listo: RLS aísla sus datos; la misma PWA sirve a todas las clínicas.
