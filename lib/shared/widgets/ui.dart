@@ -8,6 +8,29 @@ const double kAnchoEscritorio = 900;
 bool esEscritorio(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= kAnchoEscritorio;
 
+/// Etiqueta siempre visible sobre el campo. El sistema de diseño lo exige: con
+/// la etiqueta flotante de Material, en cuanto escribes deja de verse qué te
+/// estaban pidiendo, y aquí se capturan datos en tandas.
+class CampoEtiquetado extends StatelessWidget {
+  const CampoEtiquetado({super.key, required this.etiqueta, required this.child});
+  final String etiqueta;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6, left: 2),
+          child: Text(etiqueta, style: Theme.of(context).textTheme.labelMedium),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
 /// Tarjeta blanca con borde fino y sombra ambiental suave: el contenedor base
 /// del sistema de diseño. Card por sí sola no lleva la sombra (elevation 0 en
 /// el tema para evitar el tinte M3), así que la añade este envoltorio.
