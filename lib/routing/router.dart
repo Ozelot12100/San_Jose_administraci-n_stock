@@ -1,0 +1,98 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/auth/presentation/cambiar_contrasena_screen.dart';
+import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/sesion_controller.dart';
+import '../features/catalogos/presentation/areas_screen.dart';
+import '../features/catalogos/presentation/proveedores_screen.dart';
+import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/insumos/presentation/insumos_screen.dart';
+import '../features/layout/shell_scaffold.dart';
+import '../features/movimientos/presentation/movimientos_screen.dart';
+import '../features/reportes/presentation/reportes_screen.dart';
+import '../features/usuarios/presentation/usuarios_screen.dart';
+
+/// Rutas que requieren rol administrador (el guard del router las protege;
+/// RLS en la BD vuelve a validar aunque alguien fuerce la URL).
+const _rutasAdmin = {'/proveedores', '/areas', '/usuarios', '/reportes'};
+
+final routerProvider = Provider<GoRouter>((ref) {
+  // Re-evalúa redirect cuando cambia la sesión sin recrear el router.
+  final refresco = ValueNotifier(0);
+  ref
+    ..listen(sesionProvider, (_, __) => refresco.value++)
+    ..onDispose(refresco.dispose);
+
+  return GoRouter(
+    debugLogDiagnostics: kDebugMode,
+    initialLocation: '/',
+    refreshListenable: refresco,
+    redirect: (context, estado) {
+      final sesion = ref.read(sesionProvider);
+      final destino = estado.matchedLocation;
+
+      if (sesion is SesionCargando) return '/arranque';
+      if (sesion is SesionAnonima) {
+        return destino == '/login' ? null : '/login';
+      }
+
+      final perfil = (sesion as SesionActiva).perfil;
+      if (perfil.debeCambiarContrasena) {
+        return destino == '/cambiar-contrasena' ? null : '/cambiar-contrasena';
+      }
+      if (destino == '/login' ||
+          destino == '/arranque' ||
+          destino == '/cambiar-contrasena') {
+        return '/';
+      }
+      if (!perfil.esAdmin && _rutasAdmin.contains(destino)) return '/';
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/arranque',
+        builder: (_, __) => const _PantallaArranque(),
+      ),
+      GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+      GoRoute(
+        path: '/cambiar-contrasena',
+        builder: (_, __) => const CambiarContrasenaScreen(),
+      ),
+      ShellRoute(
+        builder: (_, __, hijo) => ShellScaffold(child: hijo),
+        routes: [
+          GoRoute(path: '/', builder: (_, __) => const DashboardScreen()),
+          GoRoute(path: '/insumos', builder: (_, __) => const InsumosScreen()),
+          GoRoute(
+            path: '/movimientos',
+            builder: (_, __) => const MovimientosScreen(),
+          ),
+          GoRoute(
+            path: '/proveedores',
+            builder: (_, __) => const ProveedoresScreen(),
+          ),
+          GoRoute(path: '/areas', builder: (_, __) => const AreasScreen()),
+          GoRoute(
+            path: '/usuarios',
+            builder: (_, __) => const UsuariosScreen(),
+          ),
+          GoRoute(
+            path: '/reportes',
+            builder: (_, __) => const ReportesScreen(),
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+class _PantallaArranque extends StatelessWidget {
+  const _PantallaArranque();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator()));
+}

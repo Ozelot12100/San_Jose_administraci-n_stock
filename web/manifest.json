@@ -1,12 +1,13 @@
 {
-    "name": "san_jose_sistema_de_inventario",
-    "short_name": "san_jose_sistema_de_inventario",
+    "name": "Inventario San José",
+    "short_name": "Inventario SJ",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#1A237E",
+    "theme_color": "#1A237E",
+    "description": "Sistema de inventario multi-clínica: insumos, movimientos y reportes.",
+    "lang": "es",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

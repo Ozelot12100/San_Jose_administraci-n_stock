@@ -42,17 +42,24 @@ begin
     -- Usuarios de Supabase Auth (admin y empleado) + identidad email.
     -- pgcrypto vive en el esquema extensions en Supabase.
     -- ------------------------------------------------------------------
+    -- Los campos *_token y email_change van como '' (no NULL): GoTrue falla
+    -- con "Database error querying schema" si encuentra NULL en ellos.
     insert into auth.users (
         instance_id, id, aud, role, email, encrypted_password,
         email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
-        created_at, updated_at
+        created_at, updated_at,
+        confirmation_token, recovery_token,
+        email_change, email_change_token_new, email_change_token_current,
+        phone_change, phone_change_token, reauthentication_token
     ) values
         ('00000000-0000-0000-0000-000000000000', v_admin, 'authenticated', 'authenticated',
          'admin@sanjose.local', extensions.crypt('Admin123!', extensions.gen_salt('bf')),
-         now(), '{"provider":"email","providers":["email"]}', '{"nombre":"Administrador"}', now(), now()),
+         now(), '{"provider":"email","providers":["email"]}', '{"nombre":"Administrador"}', now(), now(),
+         '', '', '', '', '', '', '', ''),
         ('00000000-0000-0000-0000-000000000000', v_emple, 'authenticated', 'authenticated',
          'empleado@sanjose.local', extensions.crypt('Empleado123!', extensions.gen_salt('bf')),
-         now(), '{"provider":"email","providers":["email"]}', '{"nombre":"Empleado Almacén"}', now(), now())
+         now(), '{"provider":"email","providers":["email"]}', '{"nombre":"Empleado Almacén"}', now(), now(),
+         '', '', '', '', '', '', '', '')
     on conflict (id) do nothing;
 
     insert into auth.identities (
