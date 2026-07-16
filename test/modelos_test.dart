@@ -1,0 +1,72 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:san_jose_sistema_de_inventario/features/auth/domain/perfil.dart';
+import 'package:san_jose_sistema_de_inventario/features/insumos/domain/insumo.dart';
+import 'package:san_jose_sistema_de_inventario/features/movimientos/domain/movimiento.dart';
+
+void main() {
+  test('Perfil.fromJson parsea rol y bandera de contraseña', () {
+    final perfil = Perfil.fromJson(const {
+      'id': 'u1',
+      'tenant_id': 't1',
+      'email': 'ana@x.com',
+      'nombre_completo': 'Ana',
+      'rol': 'administrador',
+      'id_area': null,
+      'activo': true,
+      'debe_cambiar_contrasena': true,
+    });
+    expect(perfil.esAdmin, isTrue);
+    expect(perfil.debeCambiarContrasena, isTrue);
+    expect(perfil.idArea, isNull);
+  });
+
+  test('Insumo.fromJson lee proveedor embebido de PostgREST y bajoStock', () {
+    final insumo = Insumo.fromJson(const {
+      'id': 'i1',
+      'nombre': 'Jeringa',
+      'descripcion': null,
+      'unidad': 'pieza',
+      'stock': 5,
+      'stock_minimo': 10,
+      'id_proveedor': 'p1',
+      'proveedores': {'nombre': 'Distribuidora Norte'},
+      'activo': true,
+    });
+    expect(insumo.proveedorNombre, 'Distribuidora Norte');
+    expect(insumo.bajoStock, isTrue);
+  });
+
+  test('Insumo.fromJson tolera proveedor ausente (sin dummies id=0)', () {
+    final insumo = Insumo.fromJson(const {
+      'id': 'i2',
+      'nombre': 'Gasa',
+      'stock': 100,
+      'stock_minimo': 10,
+      'proveedores': null,
+      'activo': true,
+    });
+    expect(insumo.proveedorNombre, isNull);
+    expect(insumo.bajoStock, isFalse);
+  });
+
+  test('Movimiento.fromJson parsea tipo, fecha UTC y nombres embebidos', () {
+    final mov = Movimiento.fromJson(const {
+      'id': 'm1',
+      'tipo': 'salida',
+      'cantidad': 3,
+      'fecha_utc': '2026-07-16T15:30:00+00:00',
+      'id_insumo': 'i1',
+      'id_usuario': 'u1',
+      'id_area': 'a1',
+      'observaciones': null,
+      'insumos': {'nombre': 'Jeringa'},
+      'areas': {'nombre': 'Urgencias'},
+      'perfiles': {'nombre_completo': 'Ana'},
+    });
+    expect(mov.tipo, TipoMovimiento.salida);
+    expect(mov.fechaUtc.isUtc, isTrue);
+    expect(mov.insumoNombre, 'Jeringa');
+    expect(mov.areaNombre, 'Urgencias');
+    expect(mov.usuarioNombre, 'Ana');
+  });
+}

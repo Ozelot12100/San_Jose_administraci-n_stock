@@ -94,9 +94,13 @@ select a.nuevo_id as area_fallback
  order by count(m.id_movimiento) desc, a.nuevo_id
  limit 1 \gset
 
+-- Campos *_token como '' (no NULL): GoTrue no tolera NULL en ellos.
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password,
                         email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
-                        created_at, updated_at)
+                        created_at, updated_at,
+                        confirmation_token, recovery_token,
+                        email_change, email_change_token_new, email_change_token_current,
+                        phone_change, phone_change_token, reauthentication_token)
 select '00000000-0000-0000-0000-000000000000',
        u.nuevo_id, 'authenticated', 'authenticated',
        regexp_replace(lower(trim(u.usuario)), '[^a-z0-9._-]', '.', 'g') || '@' || :'email_dominio',
@@ -104,7 +108,8 @@ select '00000000-0000-0000-0000-000000000000',
        now(),
        '{"provider":"email","providers":["email"]}'::jsonb,
        jsonb_build_object('nombre_completo', trim(u.usuario)),
-       now(), now()
+       now(), now(),
+       '', '', '', '', '', '', '', ''
   from legacy_import.usuarios u;
 
 insert into auth.identities (provider_id, user_id, identity_data, provider,
