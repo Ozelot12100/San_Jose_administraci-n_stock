@@ -56,3 +56,5 @@ publish/
 Migracion/backups/
 *.env
 legacy_backup*.sql
+
+Migracion/out/
