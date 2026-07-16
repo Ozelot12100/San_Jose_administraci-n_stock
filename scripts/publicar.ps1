@@ -57,9 +57,13 @@ New-Item -ItemType Directory -Force build\web\.vercel | Out-Null
 Write-Host "==> Publicando en Vercel" -ForegroundColor Cyan
 Push-Location build\web
 try {
-    $args = @("vercel@latest", "deploy", "--yes", "--archive=tgz", "--token=$env:VERCEL_TOKEN")
-    if (-not $Preview) { $args += "--prod" }
-    npx --yes @args
+    # OJO: no llamar a esta variable $args. Es una variable automatica de
+    # PowerShell (los argumentos del script) y el splatting se comporta de otra
+    # forma: el script terminaba en silencio sin llegar a subir nada.
+    $argumentos = @("vercel@latest", "deploy", "--yes", "--archive=tgz",
+                    "--token=$env:VERCEL_TOKEN")
+    if (-not $Preview) { $argumentos += "--prod" }
+    npx --yes @argumentos
     if ($LASTEXITCODE -ne 0) { throw "El despliegue fallo." }
 }
 finally { Pop-Location }
