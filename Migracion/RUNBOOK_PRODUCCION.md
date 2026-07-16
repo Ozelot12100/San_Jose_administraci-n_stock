@@ -30,7 +30,7 @@ PWA publicada (16/07/2026):
 | Hosting | Vercel, equipo `davids-projects-e4cce3ca`, proyecto `san-jose-inventario` |
 | Publicar cambios | `.\scripts\publicar.ps1` (con `$env:VERCEL_TOKEN` puesto) |
 
-Ya aplicado: las 4 migraciones (`supabase db push`), las Edge Functions
+Ya aplicado: las 5 migraciones (`supabase db push`), las Edge Functions
 (`crear-usuario`, `resetear-contrasena`), la verificación de RLS end-to-end,
 el cierre del registro público y `site_url` apuntando a la PWA.
 

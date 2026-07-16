@@ -17,8 +17,7 @@ class Insumo with _$Insumo {
     required int stock,
     @JsonKey(name: 'stock_minimo') required int stockMinimo,
     @JsonKey(name: 'id_proveedor') String? idProveedor,
-    // Nombre embebido desde PostgREST: proveedores(nombre)
-    @JsonKey(name: 'proveedores', fromJson: _nombreEmbebido)
+    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
     String? proveedorNombre,
     required bool activo,
   }) = _Insumo;
@@ -28,7 +27,15 @@ class Insumo with _$Insumo {
   bool get bajoStock => stock <= stockMinimo;
 }
 
-String? _nombreEmbebido(Object? json) => switch (json) {
+/// El proveedor llega en dos formas distintas y hay que aceptar las dos:
+///
+///  - `insumos` con el join de PostgREST -> anidado: `proveedores: {nombre: X}`
+///  - la vista `insumos_bajo_stock`       -> columna plana: `proveedor_nombre`
+///
+/// Leer solo la anidada hacía que TODAS las alertas del panel dijeran "sin
+/// proveedor", que es justo la pantalla desde la que se pide material.
+Object? _leerProveedor(Map<dynamic, dynamic> json, String key) =>
+    switch (json['proveedores']) {
       {'nombre': final String n} => n,
-      _ => null,
+      _ => json['proveedor_nombre'],
     };

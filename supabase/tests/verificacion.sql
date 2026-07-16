@@ -29,7 +29,33 @@ values ('99999999-9999-9999-9999-999999999901', '99999999-9999-9999-9999-9999999
 -- Identidades del seed (tenant San José)
 -- admin:    44444444-4444-4444-4444-444444444401  (rol administrador, sin área)
 -- empleado: 44444444-4444-4444-4444-444444444402  (rol empleado, área Almacén ...201)
--- insumos:  guantes ...501 stock 40 | jeringas ...502 stock 8 | gasas ...503 stock 120
+--
+-- Los checks NO dan por buenas cantidades concretas del seed: comparan contra
+-- lo que hay en la tabla. El seed es demo y cambia; la regla que se verifica
+-- (cada quien ve su tenant y nada más) no.
+
+-- Insumos propios de la suite, con cantidades conocidas. Antes los checks
+-- usaban los del seed, y bastó con enriquecer el seed demo para que toda la
+-- suite reventara: los tests tienen que traer sus fixtures.
+insert into public.insumos (id, tenant_id, nombre, unidad, stock, stock_minimo)
+values
+    ('55555555-5555-5555-5555-555555555501', '11111111-1111-1111-1111-111111111111',
+     'ZZ Test Guantes',  'caja',    40,  10),
+    ('55555555-5555-5555-5555-555555555502', '11111111-1111-1111-1111-111111111111',
+     'ZZ Test Jeringas', 'unidad',   8,  20),
+    ('55555555-5555-5555-5555-555555555503', '11111111-1111-1111-1111-111111111111',
+     'ZZ Test Gasas',    'paquete', 120, 30);
+
+-- Se anota ahora, como postgres (sin RLS de por medio), cuántos insumos tiene
+-- de verdad San José. Después los checks comparan contra esto en vez de contra
+-- un número escrito a mano que se rompe cada vez que cambia el seed.
+create temp table _esperado as
+select count(*)::int as insumos_sanjose
+  from public.insumos
+ where tenant_id = '11111111-1111-1111-1111-111111111111' and activo;
+
+-- La crea postgres, pero los checks corren como authenticated.
+grant select on _esperado to authenticated;
 
 -- ---------------------------------------------------------------------
 -- 1. RLS: el admin del tenant rival NO ve nada de San José
@@ -58,12 +84,18 @@ end $$;
 set local request.jwt.claims to '{"sub":"44444444-4444-4444-4444-444444444402","role":"authenticated"}';
 
 do $$
+declare
+    v_ve      integer;
+    v_totales integer;
 begin
-    if (select count(*) from public.insumos) <> 3 then
-        raise exception 'FALLO: empleado San José deberia ver 3 insumos, ve %',
-            (select count(*) from public.insumos);
+    select count(*) into v_ve from public.insumos where activo;
+    select insumos_sanjose into v_totales from _esperado;
+
+    if v_ve <> v_totales or v_ve = 0 then
+        raise exception 'FALLO: el empleado ve % insumos y su tenant tiene %',
+            v_ve, v_totales;
     end if;
-    raise notice 'OK 2: empleado ve su tenant';
+    raise notice 'OK 2: empleado ve su tenant (% insumos)', v_ve;
 end $$;
 
 -- ---------------------------------------------------------------------
@@ -252,14 +284,73 @@ end $$;
 -- ---------------------------------------------------------------------
 set local request.jwt.claims to '{"sub":"44444444-4444-4444-4444-444444444401","role":"authenticated"}';
 do $$
-declare v_bajo integer;
+declare
+    v_sale_bajo boolean;
+    v_sale_alto boolean;
 begin
-    -- tras los pasos previos: jeringas stock 20, mínimo 20 -> bajo stock (<=)
-    select count(*) into v_bajo from public.insumos_bajo_stock;
-    if v_bajo <> 1 then
-        raise exception 'FALLO: vista bajo stock esperaba 1, devolvió %', v_bajo;
+    -- Se comprueba la regla sobre las fixtures propias, no el total de la vista:
+    -- el seed demo tiene sus propios insumos bajo mínimo y el número cambia.
+    -- Tras los pasos previos: jeringas stock 20, mínimo 20 -> bajo stock (<=).
+    -- Gasas quedan holgadas -> no deben salir.
+    select exists (select 1 from public.insumos_bajo_stock
+                    where id = '55555555-5555-5555-5555-555555555502')
+      into v_sale_bajo;
+    select exists (select 1 from public.insumos_bajo_stock
+                    where id = '55555555-5555-5555-5555-555555555503')
+      into v_sale_alto;
+
+    if not v_sale_bajo then
+        raise exception 'FALLO: jeringas (20 <= mínimo 20) no salen en bajo stock';
+    end if;
+    if v_sale_alto then
+        raise exception 'FALLO: gasas con stock holgado salen en bajo stock';
+    end if;
+
+    -- Y la vista tiene que seguir filtrando por tenant.
+    if exists (select 1 from public.insumos_bajo_stock
+                where tenant_id <> '11111111-1111-1111-1111-111111111111') then
+        raise exception 'FALLO: la vista bajo stock filtra insumos de otro tenant';
     end if;
     raise notice 'OK 11: vista bajo stock correcta y con RLS';
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 12. El saldo no se puede tocar por fuera del historial.
+--
+-- Sin esto (0005), un admin podía PATCH /insumos {"stock": 9999} por PostgREST
+-- y dejar el stock sin ningún movimiento que lo explicara: el ledger inmutable
+-- no valía de nada si el saldo que describe se cambia por otro lado. Es la
+-- amenaza que un inventario clínico tiene que cubrir (sacar material y borrar
+-- el rastro), así que se verifica que siga cerrado.
+-- ---------------------------------------------------------------------
+do $$
+declare v_stock integer;
+begin
+    perform set_config('request.jwt.claims',
+        '{"sub":"44444444-4444-4444-4444-444444444401","role":"authenticated"}', true);
+    set local role authenticated;
+
+    select stock into v_stock from public.insumos
+     where id = '55555555-5555-5555-5555-555555555501';
+
+    begin
+        update public.insumos set stock = 9999
+         where id = '55555555-5555-5555-5555-555555555501';
+        raise exception 'FALLO: un admin pudo escribir insumos.stock directamente';
+    exception when insufficient_privilege then null;
+    end;
+
+    -- Y el resto del catálogo tiene que seguir siendo editable.
+    update public.insumos set stock_minimo = 7
+     where id = '55555555-5555-5555-5555-555555555501';
+
+    if (select stock from public.insumos
+         where id = '55555555-5555-5555-5555-555555555501') <> v_stock then
+        raise exception 'FALLO: el stock cambió sin pasar por la RPC';
+    end if;
+
+    reset role;
+    raise notice 'OK 12: stock solo se mueve vía RPC; el catálogo sigue editable';
 end $$;
 
 rollback;
