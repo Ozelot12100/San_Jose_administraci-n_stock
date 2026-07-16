@@ -43,3 +43,16 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.suo
+*.user
+publish/
+
+# Backups y datos sensibles (nunca versionar)
+Migracion/backups/
+*.env
+legacy_backup*.sql
