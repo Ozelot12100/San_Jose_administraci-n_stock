@@ -67,8 +67,8 @@ begin
     on conflict (provider, provider_id) do nothing;
 
     -- Perfiles (extensión de negocio de auth.users)
-    insert into public.perfiles (id, tenant_id, nombre_completo, rol, id_area, activo) values
-        (v_admin, v_tenant, 'Administrador San José', 'administrador', null, true),
-        (v_emple, v_tenant, 'Empleado Almacén',       'empleado', v_area_alm, true)
+    insert into public.perfiles (id, tenant_id, email, nombre_completo, rol, id_area, activo) values
+        (v_admin, v_tenant, 'admin@sanjose.local',    'Administrador San José', 'administrador', null, true),
+        (v_emple, v_tenant, 'empleado@sanjose.local', 'Empleado Almacén',       'empleado', v_area_alm, true)
     on conflict (id) do nothing;
 end $$;

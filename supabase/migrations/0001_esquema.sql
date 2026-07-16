@@ -60,6 +60,9 @@ create index proveedores_tenant_idx on public.proveedores (tenant_id) where acti
 create table public.perfiles (
     id                       uuid        primary key references auth.users (id) on delete cascade,
     tenant_id                uuid        not null references public.tenants (id) on delete restrict,
+    -- email denormalizado desde auth.users: el cliente no puede leer auth.users
+    -- y el admin necesita ver con qué correo entra cada quien.
+    email                    text        not null,
     nombre_completo          text        not null,
     rol                      public.rol_usuario not null default 'empleado',
     id_area                  uuid        references public.areas (id) on delete restrict,
