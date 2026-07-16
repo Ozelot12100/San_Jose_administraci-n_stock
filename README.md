@@ -4,6 +4,12 @@ Sistema de inventario para clínicas: insumos, movimientos de stock, alertas,
 usuarios por rol y reportes. **Corre en cualquier móvil o PC desde un enlace**
 (PWA instalable), con datos y seguridad en **Supabase** (Postgres + Auth + RLS).
 
+**En producción: https://san-jose-inventario.vercel.app**
+
+Para publicar cambios: `$env:VERCEL_TOKEN = "<token>"` y luego
+`.\scripts\publicar.ps1` (verifica, compila y sube). Detalles y avisos del
+despliegue en [Migracion/RUNBOOK_PRODUCCION.md](Migracion/RUNBOOK_PRODUCCION.md).
+
 ## Arquitectura
 
 | Capa | Tecnología |

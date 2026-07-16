@@ -5,7 +5,9 @@ venderla a más clínicas). Tiempo estimado: 1-2 horas + pruebas.
 
 ---
 
-## ESTADO ACTUAL: el paso 1 ya está hecho ✅
+## ESTADO ACTUAL: pasos 1 y 4 ya están hechos ✅
+
+**La app está publicada y funcionando en https://san-jose-inventario.vercel.app**
 
 Proyecto Supabase en la nube **ya creado y desplegado** (16/07/2026):
 
@@ -20,8 +22,17 @@ Proyecto Supabase en la nube **ya creado y desplegado** (16/07/2026):
 | Áreas creadas | Almacén, Urgencias, Consulta Externa |
 | Admin inicial | `admin@sanjose.local` (con cambio de contraseña forzado) |
 
+PWA publicada (16/07/2026):
+
+| Dato | Valor |
+|---|---|
+| URL para la clínica | `https://san-jose-inventario.vercel.app` |
+| Hosting | Vercel, equipo `davids-projects-e4cce3ca`, proyecto `san-jose-inventario` |
+| Publicar cambios | `.\scripts\publicar.ps1` (con `$env:VERCEL_TOKEN` puesto) |
+
 Ya aplicado: las 4 migraciones (`supabase db push`), las Edge Functions
-(`crear-usuario`, `resetear-contrasena`) y la verificación de RLS end-to-end.
+(`crear-usuario`, `resetear-contrasena`), la verificación de RLS end-to-end,
+el cierre del registro público y `site_url` apuntando a la PWA.
 
 **Secretos que NO están aquí** (guárdalos en tu gestor de contraseñas):
 la contraseña de la base de datos, la contraseña del admin y la `service_role`
@@ -34,7 +45,7 @@ Project Settings → Database → Reset database password.
 > que la columna LINKED apunte a `san-jose-inventario`.
 
 Lo que falta para salir a producción: pasos 2 (respaldo legacy), 3 (migrar
-datos reales de la clínica), 4 (publicar la PWA) y 5 (checklist).
+datos reales de la clínica) y 5 (checklist).
 
 ---
 
@@ -89,17 +100,36 @@ verificando conteos y stock exactos. Resultado para los usuarios migrados:
 
 Borrar `Migracion/out/` después del import (contiene contraseñas legacy).
 
-## 4. Publicar la PWA
+## 4. Publicar la PWA — YA HECHO
 
 ```powershell
-flutter build web --release `
-  --dart-define=SUPABASE_URL=https://xykmlkwkoshztynmvorp.supabase.co `
-  --dart-define=SUPABASE_ANON_KEY=sb_publishable_AxxNQ9gktiQWPn-48fFZ-w_L4kVDgzc
+$env:VERCEL_TOKEN = "<token>"
+.\scripts\publicar.ps1
 ```
 
-Subir `build/web/` a Cloudflare Pages / Vercel / Netlify (gratis, HTTPS
-automático). Compartir la URL con la clínica: desde el navegador del teléfono
-o PC pueden "Instalar app" (PWA).
+El script verifica (`analyze` + `test`), compila y sube. Publica en
+https://san-jose-inventario.vercel.app. Desde el móvil o el PC, la clínica
+puede usarla en el navegador o instalarla (menú del navegador → "Instalar app").
+
+**No compiles a mano sin `--no-web-resources-cdn`.** Sin esa bandera, Flutter
+carga CanvasKit y las fuentes desde `gstatic.com`; el CSP las bloquea y la app
+sale **en blanco**. El script lo pone y además aborta si el build no quedó con
+`useLocalCanvasKit`. Como efecto secundario bueno: la app no depende de los
+servidores de Google, así que funciona aunque el firewall de la clínica los bloquee.
+
+Notas del despliegue:
+
+- La URL estable (`san-jose-inventario.vercel.app`) es pública; las URL de cada
+  deployment individual quedan protegidas por el SSO de Vercel. Comparte solo la estable.
+- `web/vercel.json` lleva el CSP y las cabeceras de seguridad, y Flutter lo copia
+  al build en cada compilación. Si algún día cambia el proyecto de Supabase, hay
+  que actualizar el `connect-src` de ese archivo o la app no podrá hablar con la API.
+- Queda un aviso en consola: la fuente Roboto de respaldo se bloquea por CSP. Es
+  inofensivo — empaquetamos Inter, que cubre el español completo. Se deja bloqueado
+  a propósito para no pedirle una fuente a Google en cada carga.
+- El service worker (`web/sw.js`) es mínimo a propósito: **no cachea la app**, solo
+  sirve la página "sin conexión". Flutter 3.41 dejó de generar el suyo porque
+  cachear dejaba a la gente clavada en versiones viejas; no reintroducir eso.
 
 ## 5. Checklist post-despliegue
 
@@ -109,8 +139,10 @@ o PC pueden "Instalar app" (PWA).
 - [ ] Reporte PDF y CSV descargan desde un teléfono.
 - [ ] Apagar la API .NET legacy y dejar de usar el MySQL viejo (conservar el
       respaldo 6+ meses).
-- [ ] En el panel de Supabase: Auth → deshabilitar signups públicos
-      (las altas son solo vía Edge Function del admin).
+- [x] Auth → registro público deshabilitado y mínimo de 8 caracteres.
+      Verificado: un intento de alta responde `422 signup_disabled`. Importa
+      porque la clave publicable viaja en el JS de la PWA: sin esto, cualquiera
+      podía crearse una cuenta. Las altas son solo vía Edge Function del admin.
 
 ## 6. Alta de una clínica nueva (venta)
 

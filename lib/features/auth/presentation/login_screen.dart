@@ -71,7 +71,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           color: tema.colorScheme.onSurfaceVariant,
                         )),
                     const SizedBox(height: 28),
-                    _Campo(
+                    CampoEtiquetado(
                       etiqueta: 'Correo electrónico',
                       child: TextFormField(
                         key: const Key('campo_email'),
@@ -89,7 +89,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _Campo(
+                    CampoEtiquetado(
                       etiqueta: 'Contraseña',
                       child: TextFormField(
                         key: const Key('campo_password'),
@@ -142,28 +142,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Etiqueta siempre visible sobre el campo: el sistema de diseño lo exige para
-/// evitar perder el contexto durante la captura de datos.
-class _Campo extends StatelessWidget {
-  const _Campo({required this.etiqueta, required this.child});
-  final String etiqueta;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6, left: 2),
-          child: Text(etiqueta, style: Theme.of(context).textTheme.labelMedium),
-        ),
-        child,
-      ],
     );
   }
 }
