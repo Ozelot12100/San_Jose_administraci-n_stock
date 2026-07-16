@@ -3,7 +3,42 @@
 Pasos para poner la app en producción para la Clínica San José (y después
 venderla a más clínicas). Tiempo estimado: 1-2 horas + pruebas.
 
-## 1. Crear el proyecto Supabase (una sola vez)
+---
+
+## ESTADO ACTUAL: el paso 1 ya está hecho ✅
+
+Proyecto Supabase en la nube **ya creado y desplegado** (16/07/2026):
+
+| Dato | Valor |
+|---|---|
+| Proyecto | `san-jose-inventario` |
+| Project ref | `xykmlkwkoshztynmvorp` |
+| URL | `https://xykmlkwkoshztynmvorp.supabase.co` |
+| Región | East US (North Virginia) |
+| Publishable key (va en el build, no es secreto) | `sb_publishable_AxxNQ9gktiQWPn-48fFZ-w_L4kVDgzc` |
+| Tenant creado | Clínica San José (`san-jose`) |
+| Áreas creadas | Almacén, Urgencias, Consulta Externa |
+| Admin inicial | `admin@sanjose.local` (con cambio de contraseña forzado) |
+
+Ya aplicado: las 4 migraciones (`supabase db push`), las Edge Functions
+(`crear-usuario`, `resetear-contrasena`) y la verificación de RLS end-to-end.
+
+**Secretos que NO están aquí** (guárdalos en tu gestor de contraseñas):
+la contraseña de la base de datos, la contraseña del admin y la `service_role`
+key. Si pierdes la contraseña de BD, se restablece en
+Project Settings → Database → Reset database password.
+
+> ⚠️ La cuenta de Supabase usada tiene además el proyecto `queor`, que es una
+> app de **finanzas personales** distinta. No ejecutes `db push` mientras el
+> CLI esté vinculado a ese proyecto. Verifica siempre con `supabase projects list`
+> que la columna LINKED apunte a `san-jose-inventario`.
+
+Lo que falta para salir a producción: pasos 2 (respaldo legacy), 3 (migrar
+datos reales de la clínica), 4 (publicar la PWA) y 5 (checklist).
+
+---
+
+## 1. Crear el proyecto Supabase (una sola vez) — YA HECHO
 
 1. Crear cuenta/proyecto en [supabase.com](https://supabase.com) (Free tier
    basta para la prueba gratuita; Pro ~$25 USD/mes al vender).
@@ -58,8 +93,8 @@ Borrar `Migracion/out/` después del import (contiene contraseñas legacy).
 
 ```powershell
 flutter build web --release `
-  --dart-define=SUPABASE_URL=https://<ref>.supabase.co `
-  --dart-define=SUPABASE_ANON_KEY=<anon-key del panel>
+  --dart-define=SUPABASE_URL=https://xykmlkwkoshztynmvorp.supabase.co `
+  --dart-define=SUPABASE_ANON_KEY=sb_publishable_AxxNQ9gktiQWPn-48fFZ-w_L4kVDgzc
 ```
 
 Subir `build/web/` a Cloudflare Pages / Vercel / Netlify (gratis, HTTPS

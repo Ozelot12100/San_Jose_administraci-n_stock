@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme.dart';
 import 'routing/router.dart';
 
+
 class App extends ConsumerWidget {
   const App({super.key});
 

@@ -52,11 +52,10 @@ void main() {
         .thenAnswer((_) async => AuthResponse());
 
     await tester.pumpWidget(app());
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Correo electrónico'),
+    await tester.enterText(find.byKey(const Key('campo_email')),
         'admin@sanjose.local');
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Contraseña'), 'Admin123!');
+        find.byKey(const Key('campo_password')), 'Admin123!');
     await tester.tap(find.text('Iniciar sesión'));
     await tester.pumpAndSettle();
 
@@ -72,11 +71,9 @@ void main() {
             code: 'invalid_credentials'));
 
     await tester.pumpWidget(app());
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Correo electrónico'),
+    await tester.enterText(find.byKey(const Key('campo_email')),
         'admin@sanjose.local');
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Contraseña'), 'mala');
+    await tester.enterText(find.byKey(const Key('campo_password')), 'mala');
     await tester.tap(find.text('Iniciar sesión'));
     await tester.pumpAndSettle();
 

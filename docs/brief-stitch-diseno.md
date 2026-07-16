@@ -257,3 +257,6 @@ Cuando tengas los diseños de Stitch (Figma o capturas/HTML), yo:
 2. Ajusto los widgets de cada pantalla a la nueva composición.
 3. Empaqueto la tipografía elegida como asset local (sin descargas en runtime).
 4. Verifico `flutter analyze`, tests y `flutter build web`, y lo vemos corriendo.
+```
+```
+```
