@@ -16,7 +16,8 @@ stable
 security definer
 set search_path = ''
 as $$
-    select tenant_id from public.perfiles where id = auth.uid();
+    -- Filtra por activo: un usuario desactivado pierde TODO acceso de inmediato.
+    select tenant_id from public.perfiles where id = auth.uid() and activo;
 $$;
 
 create or replace function public.mi_rol()
@@ -26,7 +27,7 @@ stable
 security definer
 set search_path = ''
 as $$
-    select rol from public.perfiles where id = auth.uid();
+    select rol from public.perfiles where id = auth.uid() and activo;
 $$;
 
 create or replace function public.mi_area_id()
@@ -36,7 +37,7 @@ stable
 security definer
 set search_path = ''
 as $$
-    select id_area from public.perfiles where id = auth.uid();
+    select id_area from public.perfiles where id = auth.uid() and activo;
 $$;
 
 create or replace function public.soy_admin()
@@ -81,12 +82,29 @@ alter table public.movimientos enable row level security;
 -- Los movimientos solo se ESCRIBEN vía RPC (SECURITY DEFINER), por eso
 -- authenticated recibe únicamente SELECT sobre esa tabla.
 -- ---------------------------------------------------------------------
+-- OJO: Supabase define ALTER DEFAULT PRIVILEGES que otorga ALL a anon y
+-- authenticated sobre tablas nuevas de public. Los GRANT de abajo documentan
+-- la intención, pero lo que ENDURECE son los REVOKE explícitos que siguen.
 grant select                         on public.tenants     to authenticated;
 grant select, insert, update, delete on public.perfiles    to authenticated;
 grant select, insert, update, delete on public.areas       to authenticated;
 grant select, insert, update, delete on public.proveedores to authenticated;
 grant select, insert, update, delete on public.insumos     to authenticated;
 grant select                         on public.movimientos to authenticated;
+
+-- anon (sin sesión) no toca NINGUNA tabla de negocio.
+revoke all on public.tenants, public.perfiles, public.areas,
+              public.proveedores, public.insumos, public.movimientos
+  from anon;
+
+-- El ledger solo se escribe vía RPC SECURITY DEFINER: quitar toda escritura
+-- directa aunque exista un bug futuro en políticas RLS (defensa en profundidad).
+revoke insert, update, delete, truncate, references, trigger
+  on public.movimientos from authenticated;
+
+-- tenants solo se administra desde el panel/servicio, nunca desde el cliente.
+revoke insert, update, delete, truncate, references, trigger
+  on public.tenants from authenticated;
 
 -- ---------------------------------------------------------------------
 -- tenants: cada quien ve solo su propia clínica.
