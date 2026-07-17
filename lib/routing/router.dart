@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +19,29 @@ import '../features/usuarios/presentation/usuarios_screen.dart';
 /// RLS en la BD vuelve a validar aunque alguien fuerce la URL).
 const _rutasAdmin = {'/proveedores', '/areas', '/usuarios', '/reportes'};
 
+/// Tabla de decisión del guard: a dónde redirigir (o null para dejar pasar)
+/// según el estado de sesión y el destino pedido. Función pura para poder
+/// testearla sin montar el router.
+@visibleForTesting
+String? decidirRedirect(SesionEstado sesion, String destino) {
+  if (sesion is SesionCargando) return '/arranque';
+  if (sesion is SesionAnonima) {
+    return destino == '/login' ? null : '/login';
+  }
+
+  final perfil = (sesion as SesionActiva).perfil;
+  if (perfil.debeCambiarContrasena) {
+    return destino == '/cambiar-contrasena' ? null : '/cambiar-contrasena';
+  }
+  if (destino == '/login' ||
+      destino == '/arranque' ||
+      destino == '/cambiar-contrasena') {
+    return '/';
+  }
+  if (!perfil.esAdmin && _rutasAdmin.contains(destino)) return '/';
+  return null;
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   // Re-evalúa redirect cuando cambia la sesión sin recrear el router.
   final refresco = ValueNotifier(0);
@@ -30,27 +53,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     debugLogDiagnostics: kDebugMode,
     initialLocation: '/',
     refreshListenable: refresco,
-    redirect: (context, estado) {
-      final sesion = ref.read(sesionProvider);
-      final destino = estado.matchedLocation;
-
-      if (sesion is SesionCargando) return '/arranque';
-      if (sesion is SesionAnonima) {
-        return destino == '/login' ? null : '/login';
-      }
-
-      final perfil = (sesion as SesionActiva).perfil;
-      if (perfil.debeCambiarContrasena) {
-        return destino == '/cambiar-contrasena' ? null : '/cambiar-contrasena';
-      }
-      if (destino == '/login' ||
-          destino == '/arranque' ||
-          destino == '/cambiar-contrasena') {
-        return '/';
-      }
-      if (!perfil.esAdmin && _rutasAdmin.contains(destino)) return '/';
-      return null;
-    },
+    redirect: (context, estado) =>
+        decidirRedirect(ref.read(sesionProvider), estado.matchedLocation),
     routes: [
       GoRoute(
         path: '/arranque',
