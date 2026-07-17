@@ -36,6 +36,36 @@ Deno.test('OPTIONS responde ok (preflight CORS)', async () => {
   await res.body?.cancel();
 });
 
+Deno.test('CORS: origen permitido recibe Allow-Origin; desconocido no', async () => {
+  const deps = fakeDeps(fakeCliente({}), fakeCliente({}));
+
+  const propio = await handler(
+    new Request(URL_FN, {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://san-jose-inventario.vercel.app' },
+    }), deps);
+  assertEquals(propio.headers.get('Access-Control-Allow-Origin'),
+    'https://san-jose-inventario.vercel.app');
+  await propio.body?.cancel();
+
+  const local = await handler(
+    new Request(URL_FN, {
+      method: 'OPTIONS',
+      headers: { Origin: 'http://localhost:5173' },
+    }), deps);
+  assertEquals(local.headers.get('Access-Control-Allow-Origin'),
+    'http://localhost:5173');
+  await local.body?.cancel();
+
+  const ajeno = await handler(
+    new Request(URL_FN, {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://malicioso.example.com' },
+    }), deps);
+  assertEquals(ajeno.headers.get('Access-Control-Allow-Origin'), null);
+  await ajeno.body?.cancel();
+});
+
 Deno.test('métodos distintos de POST → 405', async () => {
   const res = await handler(
     new Request(URL_FN, { method: 'GET' }),
@@ -162,4 +192,19 @@ Deno.test('si el perfil falla, elimina la cuenta Auth (sin huérfanos)', async (
   const res = await handler(postJson(URL_FN, BODY_VALIDO), deps);
   assertEquals(res.status, 400);
   assertEquals(llamadas.borrados, ['usuario-nuevo-id']);
+});
+
+Deno.test('si el rollback también falla → 500 cuenta_huerfana con el id', async () => {
+  const deps = depsConAdmin(PERFIL_ADMIN, {
+    tablas: {
+      areas: [{ data: { id: 'area-1' } }],
+      perfiles: [{ data: null, error: { message: 'FK violada' } }],
+    },
+    borrarUsuario: { error: { message: 'gotrue caído' } },
+  });
+  const res = await handler(postJson(URL_FN, BODY_VALIDO), deps);
+  assertEquals(res.status, 500);
+  const cuerpo = await res.json();
+  assertEquals(cuerpo.error.startsWith('cuenta_huerfana'), true);
+  assertEquals(cuerpo.id_usuario, 'usuario-nuevo-id');
 });

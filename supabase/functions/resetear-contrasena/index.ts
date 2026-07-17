@@ -1,5 +1,7 @@
-// Punto de entrada de la Edge Function: conecta el handler testeable
-// (handler.ts) con el runtime. Toda la lógica vive en handler.ts.
-import { depsReales, handler } from './handler.ts';
+// Punto de entrada: valida el entorno al arrancar y conecta el handler
+// testeable con el runtime. Toda la lógica vive en handler.ts.
+import { depsReales } from '../_shared/deps.ts';
+import { handler } from './handler.ts';
 
-Deno.serve((req) => handler(req, depsReales()));
+const deps = depsReales();
+Deno.serve((req) => handler(req, deps));

@@ -127,6 +127,36 @@ grant update (
 -- La vista de alertas es de solo lectura.
 grant select on public.insumos_bajo_stock to authenticated;
 
+-- service_role (Edge Functions, BYPASSRLS): grants EXPLÍCITOS, sin depender
+-- de los default privileges de la plataforma (la CLI local demostró que
+-- pueden no aplicar). Mismo criterio de mínimo privilegio que authenticated:
+--   * perfiles: leer, dar de alta y editar campos de negocio; email e
+--     id_tenant siguen fuera (el trigger proteger_perfiles aplica igual).
+--   * insumos.stock sigue sin ser escribible: el ledger es la única vía.
+--   * movimientos/tenants: solo lectura (el ledger se escribe por RPC).
+grant select on public.tenants     to service_role;
+grant select on public.movimientos to service_role;
+grant select, insert, update, delete on public.areas       to service_role;
+grant select, insert, update, delete on public.proveedores to service_role;
+grant select on public.insumos to service_role;
+grant insert (
+    id_tenant, nombre, descripcion, unidad,
+    stock_minimo, id_proveedor, activo
+) on public.insumos to service_role;
+grant update (
+    nombre, descripcion, unidad,
+    stock_minimo, id_proveedor, activo, actualizado_en
+) on public.insumos to service_role;
+grant select on public.perfiles to service_role;
+grant insert (
+    id, id_tenant, email, nombre_completo, rol, id_area,
+    activo, debe_cambiar_contrasena
+) on public.perfiles to service_role;
+grant update (
+    nombre_completo, rol, id_area, activo, debe_cambiar_contrasena
+) on public.perfiles to service_role;
+grant select on public.insumos_bajo_stock to service_role;
+
 -- ---------------------------------------------------------------------
 -- Políticas RLS. Los helpers van envueltos en (select ...) para que el
 -- plan los evalúe una sola vez por consulta (InitPlan), no por fila.

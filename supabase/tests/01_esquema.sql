@@ -6,7 +6,7 @@
 -- =====================================================================
 begin;
 set local search_path = public, extensions;
-select plan(38);
+select plan(39);
 
 -- Tablas y vista
 select has_table('public', 'tenants',     'existe tabla tenants');
@@ -39,6 +39,7 @@ select has_function('public', 'ajustar_stock',                'existe RPC ajusta
 select has_function('public', 'marcar_contrasena_cambiada',   'existe RPC marcar_contrasena_cambiada');
 select has_function('public', 'interno_registrar_movimiento', 'existe interno_registrar_movimiento (corazón transaccional)');
 select has_function('public', 'interno_ajustar_stock',        'existe interno_ajustar_stock (corazón transaccional)');
+select has_function('public', 'interno_revocar_sesiones',     'existe interno_revocar_sesiones (reset expulsa sesiones)');
 select has_function('public', 'mi_tenant_id',                 'existe helper mi_tenant_id');
 select has_function('public', 'soy_admin',                    'existe helper soy_admin');
 

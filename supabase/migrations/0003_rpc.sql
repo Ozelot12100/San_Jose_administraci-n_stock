@@ -289,8 +289,28 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
+-- interno_revocar_sesiones: cierra TODAS las sesiones de un usuario
+-- borrando sus sesiones y refresh tokens. La usa resetear-contrasena
+-- (service_role) para que un reset expulse de verdad a quien tenga la
+-- cuenta abierta. Vive en SQL porque GoTrue no expone una ruta admin de
+-- logout-por-id estable entre versiones.
+-- ---------------------------------------------------------------------
+create or replace function public.interno_revocar_sesiones(p_usuario uuid)
+returns void
+language sql
+volatile
+security definer
+set search_path = ''
+as $$
+    -- refresh_tokens.user_id es varchar (herencia de GoTrue), sessions.user_id es uuid.
+    delete from auth.refresh_tokens where user_id = p_usuario::text;
+    delete from auth.sessions where user_id = p_usuario;
+$$;
+
+-- ---------------------------------------------------------------------
 -- Grants: las públicas para authenticated; las internas SOLO owner (las
 -- usan el seed y las públicas; ni anon ni authenticated pueden tocarlas).
+-- interno_revocar_sesiones además para service_role (Edge Functions).
 -- ---------------------------------------------------------------------
 grant execute on function public.registrar_movimiento(uuid, public.tipo_movimiento, integer, uuid, text) to authenticated;
 grant execute on function public.ajustar_stock(uuid, uuid, integer, text, uuid) to authenticated;
@@ -300,3 +320,6 @@ revoke execute on function public.registrar_movimiento(uuid, public.tipo_movimie
 revoke execute on function public.ajustar_stock(uuid, uuid, integer, text, uuid) from anon, public;
 revoke execute on function public.interno_registrar_movimiento(uuid, uuid, public.tipo_movimiento, integer, uuid, text, timestamptz) from anon, authenticated, public;
 revoke execute on function public.interno_ajustar_stock(uuid, uuid, uuid, integer, text, timestamptz, uuid) from anon, authenticated, public;
+
+revoke execute on function public.interno_revocar_sesiones(uuid) from anon, authenticated, public;
+grant execute on function public.interno_revocar_sesiones(uuid) to service_role;
