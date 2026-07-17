@@ -26,7 +26,7 @@ extension TipoMovimientoX on TipoMovimiento {
 /// de PostgREST (`insumos: {nombre}`, etc.) es asunto de la capa de datos
 /// (aplanarMovimiento en movimientos_repo.dart), no del dominio.
 @freezed
-class Movimiento with _$Movimiento {
+abstract class Movimiento with _$Movimiento {
   const factory Movimiento({
     required String id,
     required TipoMovimiento tipo,

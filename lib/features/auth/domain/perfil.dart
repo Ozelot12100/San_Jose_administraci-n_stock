@@ -13,7 +13,7 @@ enum RolUsuario {
 }
 
 @freezed
-class Perfil with _$Perfil {
+abstract class Perfil with _$Perfil {
   const Perfil._();
 
   const factory Perfil({

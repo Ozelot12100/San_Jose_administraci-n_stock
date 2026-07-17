@@ -6,22 +6,21 @@ part of 'movimiento.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$MovimientoImpl _$$MovimientoImplFromJson(Map<String, dynamic> json) =>
-    _$MovimientoImpl(
-      id: json['id'] as String,
-      tipo: $enumDecode(_$TipoMovimientoEnumMap, json['tipo']),
-      cantidad: (json['cantidad'] as num).toInt(),
-      fechaUtc: DateTime.parse(json['fecha_utc'] as String),
-      idInsumo: json['id_insumo'] as String,
-      idUsuario: json['id_usuario'] as String,
-      idArea: json['id_area'] as String,
-      observaciones: json['observaciones'] as String?,
-      insumoNombre: json['insumo_nombre'] as String?,
-      areaNombre: json['area_nombre'] as String?,
-      usuarioNombre: json['usuario_nombre'] as String?,
-    );
+_Movimiento _$MovimientoFromJson(Map<String, dynamic> json) => _Movimiento(
+  id: json['id'] as String,
+  tipo: $enumDecode(_$TipoMovimientoEnumMap, json['tipo']),
+  cantidad: (json['cantidad'] as num).toInt(),
+  fechaUtc: DateTime.parse(json['fecha_utc'] as String),
+  idInsumo: json['id_insumo'] as String,
+  idUsuario: json['id_usuario'] as String,
+  idArea: json['id_area'] as String,
+  observaciones: json['observaciones'] as String?,
+  insumoNombre: json['insumo_nombre'] as String?,
+  areaNombre: json['area_nombre'] as String?,
+  usuarioNombre: json['usuario_nombre'] as String?,
+);
 
-Map<String, dynamic> _$$MovimientoImplToJson(_$MovimientoImpl instance) =>
+Map<String, dynamic> _$MovimientoToJson(_Movimiento instance) =>
     <String, dynamic>{
       'id': instance.id,
       'tipo': _$TipoMovimientoEnumMap[instance.tipo]!,

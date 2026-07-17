@@ -9,7 +9,7 @@ part 'insumo.g.dart';
 /// de PostgREST (`proveedores: {nombre}`) es asunto de la capa de datos
 /// (aplanarInsumo en insumos_repo.dart), no del dominio.
 @freezed
-class Insumo with _$Insumo {
+abstract class Insumo with _$Insumo {
   const Insumo._();
 
   const factory Insumo({

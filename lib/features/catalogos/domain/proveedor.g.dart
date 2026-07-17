@@ -6,16 +6,15 @@ part of 'proveedor.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ProveedorImpl _$$ProveedorImplFromJson(Map<String, dynamic> json) =>
-    _$ProveedorImpl(
-      id: json['id'] as String,
-      nombre: json['nombre'] as String,
-      telefono: json['telefono'] as String?,
-      direccion: json['direccion'] as String?,
-      activo: json['activo'] as bool,
-    );
+_Proveedor _$ProveedorFromJson(Map<String, dynamic> json) => _Proveedor(
+  id: json['id'] as String,
+  nombre: json['nombre'] as String,
+  telefono: json['telefono'] as String?,
+  direccion: json['direccion'] as String?,
+  activo: json['activo'] as bool,
+);
 
-Map<String, dynamic> _$$ProveedorImplToJson(_$ProveedorImpl instance) =>
+Map<String, dynamic> _$ProveedorToJson(_Proveedor instance) =>
     <String, dynamic>{
       'id': instance.id,
       'nombre': instance.nombre,
