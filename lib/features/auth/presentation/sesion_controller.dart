@@ -20,6 +20,14 @@ class SesionAnonima extends SesionEstado {
   const SesionAnonima();
 }
 
+/// Hay usuario autenticado pero el perfil no se pudo cargar (red caída,
+/// backend inaccesible). NO es anónimo: la sesión sigue viva y la pantalla
+/// de arranque ofrece reintentar. Antes esto degradaba a SesionAnonima y
+/// expulsaba al login a usuarios con wifi inestable.
+class SesionErrorCarga extends SesionEstado {
+  const SesionErrorCarga();
+}
+
 class SesionActiva extends SesionEstado {
   const SesionActiva(this.perfil);
   final Perfil perfil;
@@ -71,9 +79,17 @@ class SesionController extends Notifier<SesionEstado> {
       }
       state = SesionActiva(Perfil.fromJson(fila));
     } catch (_) {
-      // Sin red u otro fallo: mejor anónimo que colgado en "cargando".
-      state = const SesionAnonima();
+      // Sin red u otro fallo transitorio: la sesión NO se degrada a anónima
+      // (eso cerraba sesión con cada parpadeo del wifi). La pantalla de
+      // arranque muestra el error y permite reintentar.
+      state = const SesionErrorCarga();
     }
+  }
+
+  /// Reintenta la carga del perfil tras un [SesionErrorCarga].
+  Future<void> reintentarCargarPerfil() {
+    state = const SesionCargando();
+    return _cargarPerfil();
   }
 
   Future<void> iniciarSesion(String email, String password) async {

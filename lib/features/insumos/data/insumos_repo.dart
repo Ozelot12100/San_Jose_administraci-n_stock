@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase_clients.dart';
@@ -5,6 +6,23 @@ import '../../auth/presentation/sesion_controller.dart';
 import '../domain/insumo.dart';
 
 const _selectConProveedor = '*, proveedores(nombre)';
+
+/// Adaptador de transporte: aplana el join de PostgREST a la clave plana
+/// del dominio. El proveedor llega en dos formas y hay que aceptar las dos:
+///
+///  - `insumos` con join -> anidado: `proveedores: {nombre: X}`
+///  - la vista `insumos_bajo_stock` -> columna plana: `proveedor_nombre`
+///
+/// Leer solo la anidada hacía que TODAS las alertas del panel dijeran "sin
+/// proveedor", que es justo la pantalla desde la que se pide material.
+@visibleForTesting
+Map<String, dynamic> aplanarInsumo(Map<String, dynamic> fila) => {
+      ...fila,
+      'proveedor_nombre': switch (fila['proveedores']) {
+        {'nombre': final String n} => n,
+        _ => fila['proveedor_nombre'],
+      },
+    };
 
 class InsumosRepo {
   InsumosRepo(this._ref);
@@ -17,7 +35,7 @@ class InsumosRepo {
         .select(_selectConProveedor);
     if (!incluirInactivos) query = query.eq('activo', true);
     final filas = await query.order('nombre', ascending: true);
-    return filas.map(Insumo.fromJson).toList();
+    return [for (final f in filas) Insumo.fromJson(aplanarInsumo(f))];
   }
 
   /// Alertas: vista insumos_bajo_stock (stock <= stock_minimo, con RLS).

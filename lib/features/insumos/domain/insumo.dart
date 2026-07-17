@@ -5,6 +5,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'insumo.freezed.dart';
 part 'insumo.g.dart';
 
+/// Modelo de dominio PURO: solo claves planas. El desanidado de los joins
+/// de PostgREST (`proveedores: {nombre}`) es asunto de la capa de datos
+/// (aplanarInsumo en insumos_repo.dart), no del dominio.
 @freezed
 class Insumo with _$Insumo {
   const Insumo._();
@@ -17,8 +20,7 @@ class Insumo with _$Insumo {
     required int stock,
     @JsonKey(name: 'stock_minimo') required int stockMinimo,
     @JsonKey(name: 'id_proveedor') String? idProveedor,
-    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
-    String? proveedorNombre,
+    @JsonKey(name: 'proveedor_nombre') String? proveedorNombre,
     required bool activo,
   }) = _Insumo;
 
@@ -26,16 +28,3 @@ class Insumo with _$Insumo {
 
   bool get bajoStock => stock <= stockMinimo;
 }
-
-/// El proveedor llega en dos formas distintas y hay que aceptar las dos:
-///
-///  - `insumos` con el join de PostgREST -> anidado: `proveedores: {nombre: X}`
-///  - la vista `insumos_bajo_stock`       -> columna plana: `proveedor_nombre`
-///
-/// Leer solo la anidada hacía que TODAS las alertas del panel dijeran "sin
-/// proveedor", que es justo la pantalla desde la que se pide material.
-Object? _leerProveedor(Map<dynamic, dynamic> json, String key) =>
-    switch (json['proveedores']) {
-      {'nombre': final String n} => n,
-      _ => json['proveedor_nombre'],
-    };

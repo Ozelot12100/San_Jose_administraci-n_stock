@@ -34,6 +34,17 @@ void main() {
     });
   });
 
+  group('error de carga de perfil (red caída)', () {
+    test('va a /arranque (reintento) sin degradar a login', () {
+      expect(decidirRedirect(const SesionErrorCarga(), '/'), '/arranque');
+      expect(decidirRedirect(const SesionErrorCarga(), '/insumos'), '/arranque');
+    });
+
+    test('en /arranque se queda', () {
+      expect(decidirRedirect(const SesionErrorCarga(), '/arranque'), isNull);
+    });
+  });
+
   group('sesión anónima', () {
     test('cualquier destino va a /login', () {
       expect(decidirRedirect(const SesionAnonima(), '/'), '/login');

@@ -16,9 +16,9 @@ _$MovimientoImpl _$$MovimientoImplFromJson(Map<String, dynamic> json) =>
       idUsuario: json['id_usuario'] as String,
       idArea: json['id_area'] as String,
       observaciones: json['observaciones'] as String?,
-      insumoNombre: _nombre(json['insumos']),
-      areaNombre: _nombre(json['areas']),
-      usuarioNombre: _nombreCompleto(json['perfiles']),
+      insumoNombre: json['insumo_nombre'] as String?,
+      areaNombre: json['area_nombre'] as String?,
+      usuarioNombre: json['usuario_nombre'] as String?,
     );
 
 Map<String, dynamic> _$$MovimientoImplToJson(_$MovimientoImpl instance) =>
@@ -31,9 +31,9 @@ Map<String, dynamic> _$$MovimientoImplToJson(_$MovimientoImpl instance) =>
       'id_usuario': instance.idUsuario,
       'id_area': instance.idArea,
       'observaciones': instance.observaciones,
-      'insumos': instance.insumoNombre,
-      'areas': instance.areaNombre,
-      'perfiles': instance.usuarioNombre,
+      'insumo_nombre': instance.insumoNombre,
+      'area_nombre': instance.areaNombre,
+      'usuario_nombre': instance.usuarioNombre,
     };
 
 const _$TipoMovimientoEnumMap = {

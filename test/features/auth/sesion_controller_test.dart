@@ -159,11 +159,10 @@ void main() {
     expect(c.read(sesionProvider), isA<SesionAnonima>());
   });
 
-  // CHARACTERIZATION (la Fase 4 lo cambia): hoy un fallo de red al cargar
-  // el perfil degrada la sesión a anónima (logout espurio con wifi
-  // inestable). La conducta deseada es un estado de error con reintento
-  // que NO cierre la sesión. Cuando se arregle, este test debe invertirse.
-  test('HOY: fallo de red al cargar perfil → SesionAnonima sin signOut',
+  // Bug v1 arreglado: un fallo de red al cargar el perfil NO degrada la
+  // sesión a anónima (eso expulsaba al login con cada parpadeo del wifi);
+  // queda en SesionErrorCarga, con reintento y sin signOut.
+  test('fallo de red al cargar perfil → SesionErrorCarga sin signOut',
       () async {
     when(() => auth.currentUser).thenReturn(usuario);
     perfilesDevuelve(() => Future.error(Exception('sin red')));
@@ -172,7 +171,27 @@ void main() {
     authStream.add(const AuthState(AuthChangeEvent.signedIn, null));
     await pumpEventQueue();
 
-    expect(c.read(sesionProvider), isA<SesionAnonima>());
+    expect(c.read(sesionProvider), isA<SesionErrorCarga>());
+    verifyNever(() => auth.signOut());
+  });
+
+  test('reintentarCargarPerfil recupera la sesión cuando vuelve la red',
+      () async {
+    when(() => auth.currentUser).thenReturn(usuario);
+    // Primera carga: falla. Reintento: perfil correcto.
+    final respuestas = <Future<PostgrestMap?> Function()>[
+      () => Future.error(Exception('sin red')),
+      () => Future.value(filaPerfilActivo),
+    ];
+    perfilesDevuelve(() => respuestas.removeAt(0)());
+
+    final c = contenedor();
+    authStream.add(const AuthState(AuthChangeEvent.signedIn, null));
+    await pumpEventQueue();
+    expect(c.read(sesionProvider), isA<SesionErrorCarga>());
+
+    await c.read(sesionProvider.notifier).reintentarCargarPerfil();
+    expect(c.read(sesionProvider), isA<SesionActiva>());
     verifyNever(() => auth.signOut());
   });
 }

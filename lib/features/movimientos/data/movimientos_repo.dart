@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase_clients.dart';
@@ -5,6 +6,25 @@ import '../domain/movimiento.dart';
 
 const _selectConNombres =
     '*, insumos(nombre), areas(nombre), perfiles(nombre_completo)';
+
+/// Adaptador de transporte: aplana los joins de PostgREST a las claves
+/// planas del dominio (pueden faltar según el select).
+@visibleForTesting
+Map<String, dynamic> aplanarMovimiento(Map<String, dynamic> fila) => {
+      ...fila,
+      'insumo_nombre': switch (fila['insumos']) {
+        {'nombre': final String n} => n,
+        _ => null,
+      },
+      'area_nombre': switch (fila['areas']) {
+        {'nombre': final String n} => n,
+        _ => null,
+      },
+      'usuario_nombre': switch (fila['perfiles']) {
+        {'nombre_completo': final String n} => n,
+        _ => null,
+      },
+    };
 
 /// Filtros de la lista de movimientos. Inmutable para usarse como family key.
 class FiltroMovimientos {
@@ -61,7 +81,7 @@ class MovimientosRepo {
     final filas = await query
         .order('fecha_utc', ascending: false)
         .limit(f.limite);
-    return filas.map(Movimiento.fromJson).toList();
+    return [for (final f in filas) Movimiento.fromJson(aplanarMovimiento(f))];
   }
 
   /// Entrada/salida vía RPC atómica (valida rol/área y bloquea la fila).
@@ -100,7 +120,10 @@ class MovimientosRepo {
 
 final movimientosRepoProvider = Provider<MovimientosRepo>(MovimientosRepo.new);
 
+/// autoDispose: cada combinación de filtros (fechas arbitrarias incluidas)
+/// crea una entrada de caché propia; sin autoDispose ninguna se liberaba y
+/// la memoria crecía sin tope en sesiones largas.
 final movimientosProvider =
-    FutureProvider.family<List<Movimiento>, FiltroMovimientos>(
+    FutureProvider.autoDispose.family<List<Movimiento>, FiltroMovimientos>(
   (ref, filtro) => ref.watch(movimientosRepoProvider).listar(filtro),
 );

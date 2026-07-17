@@ -88,9 +88,7 @@ class AreasScreen extends ConsumerWidget {
         } else {
           await repo.renombrarArea(area.id, nombre);
         }
-        ref
-          ..invalidate(areasTodasProvider)
-          ..invalidate(areasProvider);
+        ref.invalidate(areasTodasProvider);
       } catch (e) {
         if (context.mounted) mostrarError(context, e);
       }
@@ -144,9 +142,7 @@ class _TarjetaArea extends ConsumerWidget {
             onChanged: (v) async {
               try {
                 await ref.read(catalogosRepoProvider).activarArea(area.id, v);
-                ref
-                  ..invalidate(areasTodasProvider)
-                  ..invalidate(areasProvider);
+                ref.invalidate(areasTodasProvider);
               } catch (e) {
                 if (context.mounted) mostrarError(context, e);
               }

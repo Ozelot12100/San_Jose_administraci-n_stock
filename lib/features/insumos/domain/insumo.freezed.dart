@@ -30,7 +30,7 @@ mixin _$Insumo {
   int get stockMinimo => throw _privateConstructorUsedError;
   @JsonKey(name: 'id_proveedor')
   String? get idProveedor => throw _privateConstructorUsedError;
-  @JsonKey(name: 'proveedores', readValue: _leerProveedor)
+  @JsonKey(name: 'proveedor_nombre')
   String? get proveedorNombre => throw _privateConstructorUsedError;
   bool get activo => throw _privateConstructorUsedError;
 
@@ -56,8 +56,7 @@ abstract class $InsumoCopyWith<$Res> {
     int stock,
     @JsonKey(name: 'stock_minimo') int stockMinimo,
     @JsonKey(name: 'id_proveedor') String? idProveedor,
-    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
-    String? proveedorNombre,
+    @JsonKey(name: 'proveedor_nombre') String? proveedorNombre,
     bool activo,
   });
 }
@@ -156,8 +155,7 @@ abstract class _$$InsumoImplCopyWith<$Res> implements $InsumoCopyWith<$Res> {
     int stock,
     @JsonKey(name: 'stock_minimo') int stockMinimo,
     @JsonKey(name: 'id_proveedor') String? idProveedor,
-    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
-    String? proveedorNombre,
+    @JsonKey(name: 'proveedor_nombre') String? proveedorNombre,
     bool activo,
   });
 }
@@ -249,8 +247,7 @@ class _$InsumoImpl extends _Insumo {
     required this.stock,
     @JsonKey(name: 'stock_minimo') required this.stockMinimo,
     @JsonKey(name: 'id_proveedor') this.idProveedor,
-    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
-    this.proveedorNombre,
+    @JsonKey(name: 'proveedor_nombre') this.proveedorNombre,
     required this.activo,
   }) : super._();
 
@@ -274,7 +271,7 @@ class _$InsumoImpl extends _Insumo {
   @JsonKey(name: 'id_proveedor')
   final String? idProveedor;
   @override
-  @JsonKey(name: 'proveedores', readValue: _leerProveedor)
+  @JsonKey(name: 'proveedor_nombre')
   final String? proveedorNombre;
   @override
   final bool activo;
@@ -342,8 +339,7 @@ abstract class _Insumo extends Insumo {
     required final int stock,
     @JsonKey(name: 'stock_minimo') required final int stockMinimo,
     @JsonKey(name: 'id_proveedor') final String? idProveedor,
-    @JsonKey(name: 'proveedores', readValue: _leerProveedor)
-    final String? proveedorNombre,
+    @JsonKey(name: 'proveedor_nombre') final String? proveedorNombre,
     required final bool activo,
   }) = _$InsumoImpl;
   const _Insumo._() : super._();
@@ -367,7 +363,7 @@ abstract class _Insumo extends Insumo {
   @JsonKey(name: 'id_proveedor')
   String? get idProveedor;
   @override
-  @JsonKey(name: 'proveedores', readValue: _leerProveedor)
+  @JsonKey(name: 'proveedor_nombre')
   String? get proveedorNombre;
   @override
   bool get activo;

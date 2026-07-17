@@ -128,9 +128,7 @@ class _TarjetaProveedor extends ConsumerWidget {
                 await ref
                     .read(catalogosRepoProvider)
                     .activarProveedor(proveedor.id, v);
-                ref
-                  ..invalidate(proveedoresTodosProvider)
-                  ..invalidate(proveedoresProvider);
+                ref.invalidate(proveedoresTodosProvider);
               } catch (e) {
                 if (context.mounted) mostrarError(context, e);
               }
@@ -179,9 +177,7 @@ class _ProveedorFormDialogState extends ConsumerState<_ProveedorFormDialog> {
             telefono: _telefonoCtrl.text,
             direccion: _direccionCtrl.text,
           );
-      ref
-        ..invalidate(proveedoresTodosProvider)
-        ..invalidate(proveedoresProvider);
+      ref.invalidate(proveedoresTodosProvider);
       if (mounted) {
         Navigator.pop(context);
         mostrarExito(context, 'Proveedor guardado.');

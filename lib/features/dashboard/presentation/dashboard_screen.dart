@@ -36,7 +36,7 @@ class DashboardScreen extends ConsumerWidget {
       ref
         ..invalidate(insumosProvider)
         ..invalidate(insumosBajoStockProvider)
-        ..invalidate(proveedoresProvider)
+        ..invalidate(proveedoresTodosProvider)
         ..invalidate(_movimientosHoyProvider);
     }
 
