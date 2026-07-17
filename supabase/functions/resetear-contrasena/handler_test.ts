@@ -82,12 +82,17 @@ Deno.test('objetivo de OTRO tenant → 404 (aislamiento)', async () => {
   await res.body?.cancel();
 });
 
-Deno.test('camino feliz → 200, resetea y fuerza cambio de contraseña', async () => {
+Deno.test('camino feliz → 200: resetea, fuerza cambio y revoca sesiones', async () => {
   const llamadas: {
     actualizados?: { id: string; attrs: unknown }[];
     updatesTabla?: { tabla: string; valores: unknown }[];
   } = {};
-  const deps = depsConAdmin(PERFIL_ADMIN, {
+  const revocados: string[] = [];
+  const llamante = fakeCliente({
+    usuario: { id: 'admin-id' },
+    tablas: { perfiles: [{ data: PERFIL_ADMIN }] },
+  });
+  const admin = fakeCliente({
     tablas: {
       perfiles: [
         { data: { id: 'empleado-1', id_tenant: 'tenant-1' } }, // lookup objetivo
@@ -96,14 +101,39 @@ Deno.test('camino feliz → 200, resetea y fuerza cambio de contraseña', async 
     },
     llamadas,
   });
+  const deps = fakeDeps(llamante, admin, { revocados });
+
   const res = await handler(postJson(URL_FN, BODY_VALIDO), deps);
   assertEquals(res.status, 200);
   assertEquals((await res.json()).ok, true);
   // Se cambió la contraseña del usuario correcto...
   assertEquals(llamadas.actualizados![0].id, 'empleado-1');
-  // ...y quedó forzado a cambiarla en su siguiente login.
+  // ...quedó forzado a cambiarla en su siguiente login...
   assertEquals(llamadas.updatesTabla![0], {
     tabla: 'perfiles',
     valores: { debe_cambiar_contrasena: true },
   });
+  // ...y sus sesiones vivas quedaron revocadas (expulsa a un atacante).
+  assertEquals(revocados, ['empleado-1']);
+});
+
+Deno.test('si la revocación falla → 500 sesiones_no_revocadas', async () => {
+  const llamante = fakeCliente({
+    usuario: { id: 'admin-id' },
+    tablas: { perfiles: [{ data: PERFIL_ADMIN }] },
+  });
+  const admin = fakeCliente({
+    tablas: {
+      perfiles: [
+        { data: { id: 'empleado-1', id_tenant: 'tenant-1' } },
+        { data: null },
+      ],
+    },
+  });
+  const deps = fakeDeps(llamante, admin, { revocacionExitosa: false });
+
+  const res = await handler(postJson(URL_FN, BODY_VALIDO), deps);
+  assertEquals(res.status, 500);
+  assertEquals(
+    (await res.json()).error.startsWith('sesiones_no_revocadas'), true);
 });

@@ -8,7 +8,7 @@
 -- =====================================================================
 begin;
 set local search_path = public, extensions;
-select plan(8);
+select plan(11);
 
 select tests.fixture_base();
 
@@ -68,6 +68,27 @@ select throws_ok($$
     values (tests.sin_perfil_a(), tests.tenant_a(), 'zz-sin-perfil@test.local',
             'ZZ Sin Área', 'empleado', null)
 $$, '23514', null, 'empleado sin área rechazado (CHECK empleado_con_area)');
+
+-- --- interno_revocar_sesiones: el reset expulsa sesiones vivas --------------
+select tests.como_postgres();
+insert into auth.sessions (id, user_id, created_at, updated_at)
+values ('cccccccc-0000-0000-0000-000000000001', tests.empleado_a(), now(), now());
+insert into auth.refresh_tokens (token, user_id, session_id, revoked, created_at, updated_at)
+values ('zz-token-de-prueba', tests.empleado_a()::text,
+        'cccccccc-0000-0000-0000-000000000001', false, now(), now());
+
+select lives_ok($$
+    select public.interno_revocar_sesiones(tests.empleado_a())
+$$, 'interno_revocar_sesiones ejecuta');
+
+select is((select count(*) from auth.sessions where user_id = tests.empleado_a()), 0::bigint,
+    'las sesiones del usuario quedaron borradas');
+
+-- Y NO es invocable por usuarios normales (solo service_role).
+select tests.como(tests.admin_a());
+select throws_ok($$
+    select public.interno_revocar_sesiones(tests.empleado_a())
+$$, '42501', null, 'interno_revocar_sesiones vetada para authenticated');
 
 select * from finish();
 rollback;

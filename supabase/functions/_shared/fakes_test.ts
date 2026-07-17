@@ -6,6 +6,7 @@
 // Solo se importa desde *.test.ts: nunca entra al bundle desplegado.
 // =====================================================================
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
+import type { Deps } from './deps.ts';
 
 export interface Resultado {
   data?: unknown;
@@ -40,6 +41,8 @@ export interface OpcionesFake {
   tablas?: Record<string, Resultado[]>;
   /** Resultado de auth.admin.createUser. */
   crearUsuario?: { data: { user: { id: string } | null }; error: { message: string } | null };
+  /** Resultado de auth.admin.deleteUser (el rollback). */
+  borrarUsuario?: { error: { message: string } | null };
   /** Resultado de auth.admin.updateUserById. */
   actualizarUsuario?: { error: { message: string } | null };
   /** Registro de llamadas, para asserts. */
@@ -75,7 +78,9 @@ export function fakeCliente(opciones: OpcionesFake): SupabaseClient {
         },
         deleteUser: (id: string) => {
           (llamadas.borrados ??= []).push(id);
-          return Promise.resolve({ data: null, error: null });
+          return Promise.resolve(
+            opciones.borrarUsuario ?? { data: null, error: null },
+          );
         },
         updateUserById: (id: string, attrs: unknown) => {
           (llamadas.actualizados ??= []).push({ id, attrs });
@@ -98,9 +103,29 @@ export function fakeCliente(opciones: OpcionesFake): SupabaseClient {
   return cliente as unknown as SupabaseClient;
 }
 
+export interface OpcionesDeps {
+  /** Resultado de revocarSesiones (default true) + registro de llamadas. */
+  revocacionExitosa?: boolean;
+  revocados?: string[];
+  origenesPermitidos?: string[];
+}
+
 /** Deps de handler con ambos clientes falsos. */
-export function fakeDeps(llamante: SupabaseClient, admin: SupabaseClient) {
-  return { comoLlamante: (_h: string) => llamante, admin: () => admin };
+export function fakeDeps(
+  llamante: SupabaseClient,
+  admin: SupabaseClient,
+  opciones: OpcionesDeps = {},
+): Deps {
+  return {
+    comoLlamante: (_h: string) => llamante,
+    admin: () => admin,
+    revocarSesiones: (id: string) => {
+      opciones.revocados?.push(id);
+      return Promise.resolve(opciones.revocacionExitosa ?? true);
+    },
+    origenesPermitidos: opciones.origenesPermitidos ??
+      ['https://san-jose-inventario.vercel.app'],
+  };
 }
 
 /** Request POST con JSON y Authorization de prueba. */

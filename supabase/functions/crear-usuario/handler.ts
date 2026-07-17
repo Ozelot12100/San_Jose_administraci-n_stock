@@ -5,11 +5,13 @@
 // y su perfil (rol administrador, activo); el usuario nuevo nace en el
 // MISMO tenant del administrador: imposible crear usuarios cross-tenant.
 //
-// La lógica vive aquí (handler + deps inyectables) para poder testearla
-// con clientes falsos; index.ts solo la conecta a Deno.serve.
+// Adaptador HTTP fino: la autorización compartida vive en _shared/auth,
+// las respuestas/CORS en _shared/http y los clientes en _shared/deps.
 // =====================================================================
-import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2';
-import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
+import type { Deps } from '../_shared/deps.ts';
+import { exigirAdmin } from '../_shared/auth.ts';
+import { jsonResponse, origenPermitido, respuestaPreflight } from '../_shared/http.ts';
+import { emailValido, passwordValida } from '../_shared/validacion.ts';
 
 interface CrearUsuarioBody {
   email: string;
@@ -19,58 +21,29 @@ interface CrearUsuarioBody {
   id_area: string | null;
 }
 
-export interface Deps {
-  /** Cliente anon con el JWT del llamante: respeta RLS. */
-  comoLlamante(authHeader: string): SupabaseClient;
-  /** Cliente service_role: salta RLS, solo para las operaciones admin. */
-  admin(): SupabaseClient;
-}
-
-export function depsReales(): Deps {
-  const url = Deno.env.get('SUPABASE_URL')!;
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  return {
-    comoLlamante: (authHeader) =>
-      createClient(url, anonKey, {
-        global: { headers: { Authorization: authHeader } },
-      }),
-    admin: () => createClient(url, serviceKey),
-  };
-}
-
 export async function handler(req: Request, deps: Deps): Promise<Response> {
+  const origen = origenPermitido(
+    req.headers.get('Origin'), deps.origenesPermitidos);
+
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return respuestaPreflight(origen);
   }
   if (req.method !== 'POST') {
-    return jsonResponse({ error: 'metodo_no_permitido' }, 405);
+    return jsonResponse({ error: 'metodo_no_permitido' }, 405, origen);
   }
 
-  // 1. Identificar al llamante con SU token (respeta RLS).
+  // 1. Solo un administrador activo da de alta usuarios.
   const authHeader = req.headers.get('Authorization') ?? '';
-  const comoLlamante = deps.comoLlamante(authHeader);
-  const { data: userData, error: userError } =
-    await comoLlamante.auth.getUser();
-  if (userError || !userData.user) {
-    return jsonResponse({ error: 'no_autenticado' }, 401);
-  }
-
-  const { data: perfil } = await comoLlamante
-    .from('perfiles')
-    .select('id_tenant, rol, activo')
-    .eq('id', userData.user.id)
-    .maybeSingle();
-  if (!perfil || perfil.rol !== 'administrador' || !perfil.activo) {
-    return jsonResponse({ error: 'no_autorizado' }, 403);
-  }
+  const admision = await exigirAdmin(req, deps.comoLlamante(authHeader), origen);
+  if (!admision.ok) return admision.res;
+  const llamante = admision.perfil;
 
   // 2. Validar payload.
   let body: CrearUsuarioBody;
   try {
     body = await req.json();
   } catch {
-    return jsonResponse({ error: 'json_invalido' }, 400);
+    return jsonResponse({ error: 'json_invalido' }, 400, origen);
   }
   const email = (body.email ?? '').trim().toLowerCase();
   const password = body.password ?? '';
@@ -78,20 +51,20 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
   const rol = body.rol;
   const idArea = body.id_area ?? null;
 
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-    return jsonResponse({ error: 'email_invalido' }, 400);
+  if (!emailValido(email)) {
+    return jsonResponse({ error: 'email_invalido' }, 400, origen);
   }
-  if (password.length < 8) {
-    return jsonResponse({ error: 'password_corta: mínimo 8 caracteres' }, 400);
+  if (!passwordValida(password)) {
+    return jsonResponse({ error: 'password_corta: mínimo 8 caracteres' }, 400, origen);
   }
   if (nombre.length === 0) {
-    return jsonResponse({ error: 'nombre_requerido' }, 400);
+    return jsonResponse({ error: 'nombre_requerido' }, 400, origen);
   }
   if (rol !== 'administrador' && rol !== 'empleado') {
-    return jsonResponse({ error: 'rol_invalido' }, 400);
+    return jsonResponse({ error: 'rol_invalido' }, 400, origen);
   }
   if (rol === 'empleado' && !idArea) {
-    return jsonResponse({ error: 'area_requerida_para_empleado' }, 400);
+    return jsonResponse({ error: 'area_requerida_para_empleado' }, 400, origen);
   }
 
   // 3. Crear cuenta Auth + perfil con service_role (transaccional a mano:
@@ -103,10 +76,10 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
       .from('areas')
       .select('id')
       .eq('id', idArea)
-      .eq('id_tenant', perfil.id_tenant)
+      .eq('id_tenant', llamante.id_tenant)
       .eq('activo', true)
       .maybeSingle();
-    if (!area) return jsonResponse({ error: 'area_invalida' }, 400);
+    if (!area) return jsonResponse({ error: 'area_invalida' }, 400, origen);
   }
 
   const { data: creado, error: createError } =
@@ -120,6 +93,7 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
     return jsonResponse(
       { error: `auth: ${createError?.message ?? 'desconocido'}` },
       400,
+      origen,
     );
   }
 
@@ -127,7 +101,7 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
     .from('perfiles')
     .insert({
       id: creado.user.id,
-      id_tenant: perfil.id_tenant,
+      id_tenant: llamante.id_tenant,
       email,
       nombre_completo: nombre,
       rol,
@@ -139,9 +113,27 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
     .single();
 
   if (perfilError) {
-    await admin.auth.admin.deleteUser(creado.user.id);
-    return jsonResponse({ error: `perfil: ${perfilError.message}` }, 400);
+    // Compensación: sin perfil la cuenta Auth es un fantasma. Si el
+    // rollback también falla, se reporta con código propio y el id queda
+    // en el log estructurado para intervención manual.
+    const { error: rollbackError } =
+      await admin.auth.admin.deleteUser(creado.user.id);
+    if (rollbackError) {
+      console.error(JSON.stringify({
+        evento: 'cuenta_huerfana',
+        id_usuario: creado.user.id,
+        email,
+        error_perfil: perfilError.message,
+        error_rollback: rollbackError.message,
+      }));
+      return jsonResponse({
+        error: 'cuenta_huerfana: el perfil falló y la cuenta Auth no se pudo ' +
+            'revertir; reporte este error al soporte',
+        id_usuario: creado.user.id,
+      }, 500, origen);
+    }
+    return jsonResponse({ error: `perfil: ${perfilError.message}` }, 400, origen);
   }
 
-  return jsonResponse({ perfil: perfilNuevo }, 201);
+  return jsonResponse({ perfil: perfilNuevo }, 201, origen);
 }
