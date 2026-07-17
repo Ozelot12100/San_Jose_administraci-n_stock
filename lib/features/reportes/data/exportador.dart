@@ -36,7 +36,7 @@ Uint8List generarCsv(DatosReporte datos) {
     datos.columnas.map(sanitizarCeldaCsv).toList(),
     for (final fila in datos.filas) fila.map(sanitizarCeldaCsv).toList(),
   ];
-  final csv = const ListToCsvConverter().convert(tabla);
+  final csv = CsvEncoder().convert(tabla);
   // BOM UTF-8 para que Excel en Windows detecte acentos correctamente.
   return Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(csv)]);
 }
@@ -127,7 +127,7 @@ Future<void> descargarArchivo({
   return FileSaver.instance.saveFile(
     name: nombreBase,
     bytes: bytes,
-    ext: extension,
+    fileExtension: extension,
     mimeType: mime,
   );
 }

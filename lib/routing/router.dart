@@ -50,7 +50,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   // Re-evalúa redirect cuando cambia la sesión sin recrear el router.
   final refresco = ValueNotifier(0);
   ref
-    ..listen(sesionProvider, (_, __) => refresco.value++)
+    ..listen(sesionProvider, (_, _) => refresco.value++)
     ..onDispose(refresco.dispose);
 
   return GoRouter(
@@ -62,34 +62,34 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/arranque',
-        builder: (_, __) => const _PantallaArranque(),
+        builder: (_, _) => const _PantallaArranque(),
       ),
-      GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(
         path: '/cambiar-contrasena',
-        builder: (_, __) => const CambiarContrasenaScreen(),
+        builder: (_, _) => const CambiarContrasenaScreen(),
       ),
       ShellRoute(
-        builder: (_, __, hijo) => ShellScaffold(child: hijo),
+        builder: (_, _, hijo) => ShellScaffold(child: hijo),
         routes: [
-          GoRoute(path: '/', builder: (_, __) => const DashboardScreen()),
-          GoRoute(path: '/insumos', builder: (_, __) => const InsumosScreen()),
+          GoRoute(path: '/', builder: (_, _) => const DashboardScreen()),
+          GoRoute(path: '/insumos', builder: (_, _) => const InsumosScreen()),
           GoRoute(
             path: '/movimientos',
-            builder: (_, __) => const MovimientosScreen(),
+            builder: (_, _) => const MovimientosScreen(),
           ),
           GoRoute(
             path: '/proveedores',
-            builder: (_, __) => const ProveedoresScreen(),
+            builder: (_, _) => const ProveedoresScreen(),
           ),
-          GoRoute(path: '/areas', builder: (_, __) => const AreasScreen()),
+          GoRoute(path: '/areas', builder: (_, _) => const AreasScreen()),
           GoRoute(
             path: '/usuarios',
-            builder: (_, __) => const UsuariosScreen(),
+            builder: (_, _) => const UsuariosScreen(),
           ),
           GoRoute(
             path: '/reportes',
-            builder: (_, __) => const ReportesScreen(),
+            builder: (_, _) => const ReportesScreen(),
           ),
         ],
       ),

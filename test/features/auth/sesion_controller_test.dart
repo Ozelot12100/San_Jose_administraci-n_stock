@@ -89,7 +89,7 @@ void main() {
     );
     addTearDown(c.dispose);
     // Mantiene vivo el provider durante el test.
-    c.listen(sesionProvider, (_, __) {});
+    c.listen(sesionProvider, (_, _) {});
     return c;
   }
 
