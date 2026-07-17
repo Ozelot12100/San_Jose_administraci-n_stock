@@ -9,7 +9,15 @@ import '../data/insumos_repo.dart';
 import '../domain/insumo.dart';
 import 'insumo_form_dialog.dart';
 
-final _busquedaProvider = StateProvider.autoDispose<String>((_) => '');
+class _BusquedaNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+  void fijar(String v) => state = v;
+}
+
+final _busquedaProvider =
+    NotifierProvider.autoDispose<_BusquedaNotifier, String>(
+        _BusquedaNotifier.new);
 
 class InsumosScreen extends ConsumerWidget {
   const InsumosScreen({super.key});
@@ -62,7 +70,7 @@ class InsumosScreen extends ConsumerWidget {
                           prefixIcon: Icon(Icons.search, size: 20),
                         ),
                         onChanged: (v) =>
-                            ref.read(_busquedaProvider.notifier).state = v,
+                            ref.read(_busquedaProvider.notifier).fijar(v),
                       ),
                       const SizedBox(height: 16),
                       if (filtrados.isEmpty)

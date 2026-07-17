@@ -30,7 +30,7 @@ class DashboardScreen extends ConsumerWidget {
     final bajoStock = ref.watch(insumosBajoStockProvider);
     final proveedores = ref.watch(proveedoresProvider);
     final movsHoy = ref.watch(_movimientosHoyProvider);
-    final hayAlertas = bajoStock.valueOrNull?.isNotEmpty ?? false;
+    final hayAlertas = bajoStock.value?.isNotEmpty ?? false;
 
     Future<void> refrescar() async {
       ref

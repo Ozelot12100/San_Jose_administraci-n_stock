@@ -10,8 +10,14 @@ import '../data/movimientos_repo.dart';
 import '../domain/movimiento.dart';
 import 'movimiento_form_dialog.dart';
 
+class _FiltroNotifier extends Notifier<FiltroMovimientos> {
+  @override
+  FiltroMovimientos build() => const FiltroMovimientos();
+  void fijar(FiltroMovimientos f) => state = f;
+}
+
 final _filtroProvider =
-    StateProvider<FiltroMovimientos>((_) => const FiltroMovimientos());
+    NotifierProvider<_FiltroNotifier, FiltroMovimientos>(_FiltroNotifier.new);
 
 /// Color e icono de cada tipo de movimiento, en un solo lugar.
 ({Color color, Color fondo, IconData icono}) estiloDe(
@@ -137,11 +143,11 @@ class _BarraFiltros extends ConsumerWidget {
             );
             if (rango == null) return;
             final utc = rangoLocalAUtc(rango.start, rango.end);
-            ref.read(_filtroProvider.notifier).state = FiltroMovimientos(
+            ref.read(_filtroProvider.notifier).fijar(FiltroMovimientos(
               desdeUtc: utc.desdeUtc,
               hastaUtc: utc.hastaUtc,
               tipo: filtro.tipo,
-            );
+            ));
           },
         ),
         // Chips tintados con el color semántico de cada tipo.
@@ -164,11 +170,11 @@ class _BarraFiltros extends ConsumerWidget {
                   .labelLarge
                   ?.copyWith(color: e.color),
               onSelected: (v) {
-                ref.read(_filtroProvider.notifier).state = FiltroMovimientos(
+                ref.read(_filtroProvider.notifier).fijar(FiltroMovimientos(
                   desdeUtc: filtro.desdeUtc,
                   hastaUtc: filtro.hastaUtc,
                   tipo: v ? tipo : null,
-                );
+                ));
               },
             );
           }),
@@ -176,8 +182,9 @@ class _BarraFiltros extends ConsumerWidget {
           IconButton(
             tooltip: 'Limpiar filtros',
             icon: const Icon(Icons.filter_alt_off_outlined, size: 20),
-            onPressed: () => ref.read(_filtroProvider.notifier).state =
-                const FiltroMovimientos(),
+            onPressed: () => ref
+                .read(_filtroProvider.notifier)
+                .fijar(const FiltroMovimientos()),
           ),
       ],
     );

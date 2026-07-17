@@ -15,7 +15,7 @@ dependencies:
   supabase_flutter: ^2.8.0
 
   # Estado
-  flutter_riverpod: ^2.6.1
+  flutter_riverpod: ^3.3.2
 
   # Navegación
   go_router: ^17.3.0
