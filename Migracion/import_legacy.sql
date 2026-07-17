@@ -69,15 +69,15 @@ alter table legacy_import.usuarios    add column nuevo_id uuid default gen_rando
 -- ---------------------------------------------------------------------
 -- 3. Catálogos
 -- ---------------------------------------------------------------------
-insert into public.areas (id, tenant_id, nombre, activo)
+insert into public.areas (id, id_tenant, nombre, activo)
 select nuevo_id, :'tenant_id', trim(nombre_area), true
   from legacy_import.areas;
 
-insert into public.proveedores (id, tenant_id, nombre, telefono, direccion, activo)
+insert into public.proveedores (id, id_tenant, nombre, telefono, direccion, activo)
 select nuevo_id, :'tenant_id', trim(nombre_proveedor), telefono, left(direccion, 300), true
   from legacy_import.proveedores;
 
-insert into public.insumos (id, tenant_id, nombre, descripcion, unidad, stock, stock_minimo, id_proveedor, activo)
+insert into public.insumos (id, id_tenant, nombre, descripcion, unidad, stock, stock_minimo, id_proveedor, activo)
 select i.nuevo_id, :'tenant_id', trim(i.nombre_insumo), left(i.descripcion, 500), i.unidad,
        i.stock::int, i.stock_minimo::int, p.nuevo_id, true
   from legacy_import.insumos i
@@ -120,7 +120,7 @@ select u.nuevo_id::text, u.nuevo_id,
        'email', now(), now(), now()
   from legacy_import.usuarios u;
 
-insert into public.perfiles (id, tenant_id, email, nombre_completo, rol, id_area, activo, debe_cambiar_contrasena)
+insert into public.perfiles (id, id_tenant, email, nombre_completo, rol, id_area, activo, debe_cambiar_contrasena)
 select u.nuevo_id, :'tenant_id',
        regexp_replace(lower(trim(u.usuario)), '[^a-z0-9._-]', '.', 'g') || '@' || :'email_dominio',
        trim(u.usuario),
@@ -149,7 +149,7 @@ begin
     end if;
 end $$;
 
-insert into public.movimientos (tenant_id, tipo, cantidad, fecha_utc, id_insumo, id_usuario, id_area, observaciones)
+insert into public.movimientos (id_tenant, tipo, cantidad, fecha_utc, id_insumo, id_usuario, id_area, observaciones)
 select :'tenant_id',
        lower(trim(m.tipo_movimiento))::public.tipo_movimiento,
        m.cantidad::int,
@@ -173,23 +173,23 @@ declare
     v_esp bigint; v_obt bigint; v_dif bigint;
 begin
     select count(*) into v_esp from legacy_import.areas;
-    select count(*) into v_obt from public.areas where tenant_id = v_tenant;
+    select count(*) into v_obt from public.areas where id_tenant = v_tenant;
     if v_esp <> v_obt then raise exception 'VERIFICACION: areas %/% ', v_obt, v_esp; end if;
 
     select count(*) into v_esp from legacy_import.proveedores;
-    select count(*) into v_obt from public.proveedores where tenant_id = v_tenant;
+    select count(*) into v_obt from public.proveedores where id_tenant = v_tenant;
     if v_esp <> v_obt then raise exception 'VERIFICACION: proveedores %/%', v_obt, v_esp; end if;
 
     select count(*) into v_esp from legacy_import.insumos;
-    select count(*) into v_obt from public.insumos where tenant_id = v_tenant;
+    select count(*) into v_obt from public.insumos where id_tenant = v_tenant;
     if v_esp <> v_obt then raise exception 'VERIFICACION: insumos %/%', v_obt, v_esp; end if;
 
     select count(*) into v_esp from legacy_import.usuarios;
-    select count(*) into v_obt from public.perfiles where tenant_id = v_tenant;
+    select count(*) into v_obt from public.perfiles where id_tenant = v_tenant;
     if v_esp <> v_obt then raise exception 'VERIFICACION: usuarios %/%', v_obt, v_esp; end if;
 
     select count(*) into v_esp from legacy_import.movimientos;
-    select count(*) into v_obt from public.movimientos where tenant_id = v_tenant;
+    select count(*) into v_obt from public.movimientos where id_tenant = v_tenant;
     if v_esp <> v_obt then raise exception 'VERIFICACION: movimientos %/%', v_obt, v_esp; end if;
 
     -- El stock importado debe ser EXACTAMENTE el del legacy, insumo por insumo.
@@ -200,11 +200,11 @@ begin
     if v_dif > 0 then raise exception 'VERIFICACION: % insumos con stock distinto', v_dif; end if;
 
     raise notice 'IMPORT OK: % areas, % proveedores, % insumos, % usuarios, % movimientos',
-        (select count(*) from public.areas where tenant_id = v_tenant),
-        (select count(*) from public.proveedores where tenant_id = v_tenant),
-        (select count(*) from public.insumos where tenant_id = v_tenant),
-        (select count(*) from public.perfiles where tenant_id = v_tenant),
-        (select count(*) from public.movimientos where tenant_id = v_tenant);
+        (select count(*) from public.areas where id_tenant = v_tenant),
+        (select count(*) from public.proveedores where id_tenant = v_tenant),
+        (select count(*) from public.insumos where id_tenant = v_tenant),
+        (select count(*) from public.perfiles where id_tenant = v_tenant),
+        (select count(*) from public.movimientos where id_tenant = v_tenant);
 end $$;
 
 drop schema legacy_import cascade;

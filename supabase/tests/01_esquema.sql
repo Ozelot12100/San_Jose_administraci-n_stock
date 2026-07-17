@@ -6,7 +6,7 @@
 -- =====================================================================
 begin;
 set local search_path = public, extensions;
-select plan(33);
+select plan(38);
 
 -- Tablas y vista
 select has_table('public', 'tenants',     'existe tabla tenants');
@@ -33,29 +33,34 @@ select ok((select relrowsecurity from pg_class where oid = 'public.perfiles'::re
 select ok((select relrowsecurity from pg_class where oid = 'public.insumos'::regclass),     'RLS activo en insumos');
 select ok((select relrowsecurity from pg_class where oid = 'public.movimientos'::regclass), 'RLS activo en movimientos');
 
--- Funciones del contrato (RPC + helpers de identidad)
-select has_function('public', 'registrar_movimiento',        'existe RPC registrar_movimiento');
-select has_function('public', 'ajustar_stock',               'existe RPC ajustar_stock');
-select has_function('public', 'marcar_contrasena_cambiada',  'existe RPC marcar_contrasena_cambiada');
-select has_function('public', 'mi_tenant_id',                'existe helper mi_tenant_id');
-select has_function('public', 'soy_admin',                   'existe helper soy_admin');
+-- Funciones del contrato (RPC públicas + internas + helpers de identidad)
+select has_function('public', 'registrar_movimiento',         'existe RPC registrar_movimiento');
+select has_function('public', 'ajustar_stock',                'existe RPC ajustar_stock');
+select has_function('public', 'marcar_contrasena_cambiada',   'existe RPC marcar_contrasena_cambiada');
+select has_function('public', 'interno_registrar_movimiento', 'existe interno_registrar_movimiento (corazón transaccional)');
+select has_function('public', 'interno_ajustar_stock',        'existe interno_ajustar_stock (corazón transaccional)');
+select has_function('public', 'mi_tenant_id',                 'existe helper mi_tenant_id');
+select has_function('public', 'soy_admin',                    'existe helper soy_admin');
 
--- Columnas clave
-select has_column('public', 'movimientos', 'fecha_utc',              'movimientos.fecha_utc existe');
-select has_column('public', 'movimientos', 'creado_en',              'movimientos.creado_en existe (Fase 2: se elimina, queda solo fecha_utc)');
-select has_column('public', 'movimientos', 'id_movimiento_ajustado', 'movimientos.id_movimiento_ajustado existe (Fase 2: la RPC la rellena)');
-select has_column('public', 'insumos',     'stock',                  'insumos.stock existe');
-select has_column('public', 'perfiles',    'debe_cambiar_contrasena','perfiles.debe_cambiar_contrasena existe');
+-- Columnas clave. Naming unificado: todas las FK son id_* (id_tenant incluido).
+select has_column ('public', 'movimientos', 'id_tenant',              'movimientos.id_tenant existe (naming unificado)');
+select has_column ('public', 'movimientos', 'fecha_utc',              'movimientos.fecha_utc existe (la fecha del evento)');
+select hasnt_column('public', 'movimientos', 'creado_en',             'movimientos.creado_en NO existe (colapsada en fecha_utc)');
+select has_column ('public', 'movimientos', 'id_movimiento_ajustado', 'movimientos.id_movimiento_ajustado existe (trazabilidad de ajustes)');
+select has_column ('public', 'insumos',     'stock',                  'insumos.stock existe');
+select has_column ('public', 'perfiles',    'debe_cambiar_contrasena','perfiles.debe_cambiar_contrasena existe');
 
 -- Constraints de dominio críticas
 select col_has_check('public', 'insumos', 'stock',       'insumos.stock tiene CHECK (>= 0)');
 select col_has_check('public', 'movimientos', 'cantidad', 'movimientos.cantidad tiene CHECK (> 0)');
 
 -- Índices de las rutas de consulta calientes
-select has_index('public', 'movimientos', 'movimientos_tenant_fecha_idx', 'índice movimientos (tenant, fecha)');
-select has_index('public', 'movimientos', 'movimientos_insumo_fecha_idx', 'índice movimientos (insumo, fecha)');
-select has_index('public', 'insumos',     'insumos_tenant_stock_idx',     'índice insumos (tenant, activo, stock)');
-select has_index('public', 'perfiles',    'perfiles_tenant_idx',          'índice perfiles (tenant)');
+select has_index('public', 'movimientos', 'movimientos_tenant_fecha_idx',  'índice movimientos (tenant, fecha)');
+select has_index('public', 'movimientos', 'movimientos_insumo_fecha_idx',  'índice movimientos (insumo, fecha)');
+select has_index('public', 'movimientos', 'movimientos_usuario_fecha_idx', 'índice movimientos (usuario, fecha) — reportes por usuario');
+select has_index('public', 'movimientos', 'movimientos_ajustado_idx',      'índice movimientos (ajustado) — trazabilidad');
+select has_index('public', 'insumos',     'insumos_tenant_stock_idx',      'índice insumos (tenant, activo, stock)');
+select has_index('public', 'perfiles',    'perfiles_tenant_idx',           'índice perfiles (tenant)');
 
 select * from finish();
 rollback;

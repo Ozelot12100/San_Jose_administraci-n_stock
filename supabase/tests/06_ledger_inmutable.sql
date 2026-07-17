@@ -26,7 +26,7 @@ select throws_ok($$
 $$, '42501', null, 'ni el admin borra movimientos');
 
 select throws_ok($$
-    insert into public.movimientos (tenant_id, tipo, cantidad, id_insumo, id_usuario, id_area)
+    insert into public.movimientos (id_tenant, tipo, cantidad, id_insumo, id_usuario, id_area)
     values (tests.tenant_a(), 'entrada', 1, tests.insumo_guantes(),
             tests.admin_a(), tests.area_almacen())
 $$, '42501', null, 'ni el admin inserta movimientos a mano');
@@ -37,7 +37,7 @@ select throws_ok($$
 $$, '42501', null, 'ni el admin escribe insumos.stock directamente');
 
 select throws_ok($$
-    insert into public.insumos (tenant_id, nombre, stock)
+    insert into public.insumos (id_tenant, nombre, stock)
     values (tests.tenant_a(), 'ZZ Colado con stock', 999)
 $$, '42501', null, 'el alta de insumo no puede traer stock (entra por RPC)');
 

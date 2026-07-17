@@ -32,7 +32,7 @@ select is((select count(*) from public.insumos_bajo_stock where id = tests.insum
 -- --- Aislamiento: cada tenant ve solo sus alertas --------------------------
 select tests.como(tests.admin_b());
 
-select is((select count(*) from public.insumos_bajo_stock where tenant_id = tests.tenant_a()),
+select is((select count(*) from public.insumos_bajo_stock where id_tenant = tests.tenant_a()),
     0::bigint, 'B no ve alertas de A');
 
 -- insumo_b: stock 2 <= mínimo 5 -> B sí ve su propia alerta.

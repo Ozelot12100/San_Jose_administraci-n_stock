@@ -18,7 +18,7 @@ class Perfil with _$Perfil {
 
   const factory Perfil({
     required String id,
-    @JsonKey(name: 'tenant_id') required String tenantId,
+    @JsonKey(name: 'id_tenant') required String tenantId,
     required String email,
     @JsonKey(name: 'nombre_completo') required String nombreCompleto,
     required RolUsuario rol,

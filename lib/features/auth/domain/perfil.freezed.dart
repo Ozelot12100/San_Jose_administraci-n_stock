@@ -22,7 +22,7 @@ Perfil _$PerfilFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$Perfil {
   String get id => throw _privateConstructorUsedError;
-  @JsonKey(name: 'tenant_id')
+  @JsonKey(name: 'id_tenant')
   String get tenantId => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
   @JsonKey(name: 'nombre_completo')
@@ -50,7 +50,7 @@ abstract class $PerfilCopyWith<$Res> {
   @useResult
   $Res call({
     String id,
-    @JsonKey(name: 'tenant_id') String tenantId,
+    @JsonKey(name: 'id_tenant') String tenantId,
     String email,
     @JsonKey(name: 'nombre_completo') String nombreCompleto,
     RolUsuario rol,
@@ -142,7 +142,7 @@ abstract class _$$PerfilImplCopyWith<$Res> implements $PerfilCopyWith<$Res> {
   @useResult
   $Res call({
     String id,
-    @JsonKey(name: 'tenant_id') String tenantId,
+    @JsonKey(name: 'id_tenant') String tenantId,
     String email,
     @JsonKey(name: 'nombre_completo') String nombreCompleto,
     RolUsuario rol,
@@ -227,7 +227,7 @@ class __$$PerfilImplCopyWithImpl<$Res>
 class _$PerfilImpl extends _Perfil {
   const _$PerfilImpl({
     required this.id,
-    @JsonKey(name: 'tenant_id') required this.tenantId,
+    @JsonKey(name: 'id_tenant') required this.tenantId,
     required this.email,
     @JsonKey(name: 'nombre_completo') required this.nombreCompleto,
     required this.rol,
@@ -243,7 +243,7 @@ class _$PerfilImpl extends _Perfil {
   @override
   final String id;
   @override
-  @JsonKey(name: 'tenant_id')
+  @JsonKey(name: 'id_tenant')
   final String tenantId;
   @override
   final String email;
@@ -315,7 +315,7 @@ class _$PerfilImpl extends _Perfil {
 abstract class _Perfil extends Perfil {
   const factory _Perfil({
     required final String id,
-    @JsonKey(name: 'tenant_id') required final String tenantId,
+    @JsonKey(name: 'id_tenant') required final String tenantId,
     required final String email,
     @JsonKey(name: 'nombre_completo') required final String nombreCompleto,
     required final RolUsuario rol,
@@ -330,7 +330,7 @@ abstract class _Perfil extends Perfil {
   @override
   String get id;
   @override
-  @JsonKey(name: 'tenant_id')
+  @JsonKey(name: 'id_tenant')
   String get tenantId;
   @override
   String get email;

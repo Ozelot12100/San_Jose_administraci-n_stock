@@ -7,7 +7,7 @@ import { fakeCliente, fakeDeps, postJson } from '../_shared/fakes_test.ts';
 
 const URL_FN = 'http://localhost/functions/v1/resetear-contrasena';
 
-const PERFIL_ADMIN = { tenant_id: 'tenant-1', rol: 'administrador', activo: true };
+const PERFIL_ADMIN = { id_tenant: 'tenant-1', rol: 'administrador', activo: true };
 const BODY_VALIDO = { id_usuario: 'empleado-1', password: 'NuevaPass123!' };
 
 function depsConAdmin(perfilLlamante: unknown, adminOpts = {}) {
@@ -44,7 +44,7 @@ Deno.test('sin sesión válida → 401', async () => {
 });
 
 Deno.test('llamante no admin → 403', async () => {
-  const deps = depsConAdmin({ tenant_id: 'tenant-1', rol: 'empleado', activo: true });
+  const deps = depsConAdmin({ id_tenant: 'tenant-1', rol: 'empleado', activo: true });
   const res = await handler(postJson(URL_FN, BODY_VALIDO), deps);
   assertEquals(res.status, 403);
   await res.body?.cancel();
@@ -75,7 +75,7 @@ Deno.test('objetivo inexistente → 404', async () => {
 
 Deno.test('objetivo de OTRO tenant → 404 (aislamiento)', async () => {
   const deps = depsConAdmin(PERFIL_ADMIN, {
-    tablas: { perfiles: [{ data: { id: 'empleado-1', tenant_id: 'tenant-ajeno' } }] },
+    tablas: { perfiles: [{ data: { id: 'empleado-1', id_tenant: 'tenant-ajeno' } }] },
   });
   const res = await handler(postJson(URL_FN, BODY_VALIDO), deps);
   assertEquals(res.status, 404);
@@ -90,7 +90,7 @@ Deno.test('camino feliz → 200, resetea y fuerza cambio de contraseña', async 
   const deps = depsConAdmin(PERFIL_ADMIN, {
     tablas: {
       perfiles: [
-        { data: { id: 'empleado-1', tenant_id: 'tenant-1' } }, // lookup objetivo
+        { data: { id: 'empleado-1', id_tenant: 'tenant-1' } }, // lookup objetivo
         { data: null },                                         // update debe_cambiar
       ],
     },

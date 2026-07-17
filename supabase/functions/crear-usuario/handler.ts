@@ -58,7 +58,7 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
 
   const { data: perfil } = await comoLlamante
     .from('perfiles')
-    .select('tenant_id, rol, activo')
+    .select('id_tenant, rol, activo')
     .eq('id', userData.user.id)
     .maybeSingle();
   if (!perfil || perfil.rol !== 'administrador' || !perfil.activo) {
@@ -103,7 +103,7 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
       .from('areas')
       .select('id')
       .eq('id', idArea)
-      .eq('tenant_id', perfil.tenant_id)
+      .eq('id_tenant', perfil.id_tenant)
       .eq('activo', true)
       .maybeSingle();
     if (!area) return jsonResponse({ error: 'area_invalida' }, 400);
@@ -127,7 +127,7 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
     .from('perfiles')
     .insert({
       id: creado.user.id,
-      tenant_id: perfil.tenant_id,
+      id_tenant: perfil.id_tenant,
       email,
       nombre_completo: nombre,
       rol,

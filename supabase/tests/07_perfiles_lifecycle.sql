@@ -1,34 +1,41 @@
 -- =====================================================================
 -- 07_perfiles_lifecycle.sql — Ciclo de vida de usuarios.
--- Reglas: desactivar corta el acceso de inmediato; los perfiles con
--- historial no se borran (integridad del ledger); un empleado siempre
--- tiene área. Incluye characterization de un hueco conocido.
+-- Reglas: desactivar corta el acceso de inmediato; los perfiles NO se
+-- borran (trigger perfiles_proteger; la baja es activo = false) y aunque
+-- se fuerce el modo mantenimiento el ledger sigue protegido por FK;
+-- perfiles.email es inmutable (la fuente de verdad es Auth); un empleado
+-- siempre tiene área.
 -- =====================================================================
 begin;
 set local search_path = public, extensions;
-select plan(7);
+select plan(8);
 
 select tests.fixture_base();
 
--- El empleado genera historial (esto lo convierte en imborrable).
+-- El empleado genera historial (queda referenciado por el ledger).
 select tests.como(tests.empleado_a());
 select public.registrar_movimiento(
     tests.insumo_guantes(), 'salida', 2, tests.area_almacen(), 'fixture lifecycle');
 
--- --- Perfiles con movimientos no se borran (RESTRICT) ---------------------
+-- --- Los perfiles no se borran: trigger SIEMPRE, FK como última línea -----
 select tests.como_postgres();
 
+select throws_matching($$
+    delete from public.perfiles where id = tests.empleado_a()
+$$, 'perfil_no_borrable', 'ni postgres borra perfiles sin modo mantenimiento');
+
+-- Borrar la cuenta Auth dispara CASCADE a perfiles y cae en el mismo trigger.
+select throws_matching($$
+    delete from auth.users where id = tests.empleado_a()
+$$, 'perfil_no_borrable', 'borrar la cuenta Auth también está bloqueado');
+
+-- Incluso en modo mantenimiento, el ledger protege con FK RESTRICT:
+-- un usuario con movimientos es imborrable, punto.
+set local app.mantenimiento_perfiles = 'on';
 select throws_ok($$
     delete from public.perfiles where id = tests.empleado_a()
-$$, '23503', null, 'perfil con movimientos no se borra (FK RESTRICT protege el ledger)');
-
--- La cadena completa: borrar la cuenta Auth dispara CASCADE a perfiles,
--- que choca con el RESTRICT de movimientos. Documenta el diseño actual:
--- un usuario con historial NO puede salir de auth.users; el camino es
--- desactivarlo (activo = false).
-select throws_ok($$
-    delete from auth.users where id = tests.empleado_a()
-$$, '23503', null, 'borrar la cuenta Auth de un usuario con historial también falla');
+$$, '23503', null, 'en mantenimiento, la FK del ledger sigue protegiendo');
+set local app.mantenimiento_perfiles = '';
 
 -- --- Desactivar corta el acceso de inmediato -------------------------------
 update public.perfiles set activo = false where id = tests.empleado_a();
@@ -39,22 +46,25 @@ select is((select count(*) from public.insumos), 0::bigint,
 select is((select count(*) from public.tenants), 0::bigint,
     'usuario desactivado no ve ni su tenant');
 
--- --- HUECO CONOCIDO (characterization; la Fase 2 lo blinda) ----------------
--- perfiles.email es una copia denormalizada de auth.users.email, pero HOY un
--- admin puede reescribirla por PostgREST y desincronizarla del correo real
--- de login. La Fase 2 la vuelve inmutable post-insert; entonces este
--- lives_ok debe pasar a throws_ok.
+-- --- perfiles.email es inmutable (hueco v1, cerrado) ------------------------
+-- Para el cliente: la columna ni siquiera tiene grant de UPDATE.
 select tests.como(tests.admin_a());
-select lives_ok($$
+select throws_ok($$
     update public.perfiles set email = 'desincronizado@test.local'
     where id = tests.empleado_a()
-$$, 'HUECO conocido: el admin puede desincronizar perfiles.email de auth.users');
-select is((select email from public.perfiles where id = tests.empleado_a()),
-    'desincronizado@test.local', 'la desincronización efectivamente ocurre (hoy)');
+$$, '42501', null, 'el admin ya no puede desincronizar perfiles.email (grant por columna)');
+
+-- Y para cualquier otro camino (owner incluido): el trigger lo bloquea.
+select tests.como_postgres();
+select throws_matching($$
+    update public.perfiles set email = 'desincronizado@test.local'
+    where id = tests.empleado_a()
+$$, 'perfil_email_inmutable', 'ni el owner cambia email (el correo vive en Auth)');
 
 -- --- Un empleado siempre tiene área ----------------------------------------
+select tests.como(tests.admin_a());
 select throws_ok($$
-    insert into public.perfiles (id, tenant_id, email, nombre_completo, rol, id_area)
+    insert into public.perfiles (id, id_tenant, email, nombre_completo, rol, id_area)
     values (tests.sin_perfil_a(), tests.tenant_a(), 'zz-sin-perfil@test.local',
             'ZZ Sin Área', 'empleado', null)
 $$, '23514', null, 'empleado sin área rechazado (CHECK empleado_con_area)');

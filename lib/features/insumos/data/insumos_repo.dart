@@ -66,7 +66,7 @@ class InsumosRepo {
 
     final creado = await cliente
         .from('insumos')
-        .insert({...datos, 'tenant_id': perfil.tenantId})
+        .insert({...datos, 'id_tenant': perfil.tenantId})
         .select('id')
         .single();
 

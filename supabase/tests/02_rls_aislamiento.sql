@@ -18,27 +18,27 @@ select public.registrar_movimiento(
 -- --- El admin del tenant B no ve NADA del tenant A -------------------
 select tests.como(tests.admin_b());
 
-select is((select count(*) from public.insumos     where tenant_id = tests.tenant_a()), 0::bigint,
+select is((select count(*) from public.insumos     where id_tenant = tests.tenant_a()), 0::bigint,
     'B no ve insumos de A');
-select is((select count(*) from public.perfiles    where tenant_id = tests.tenant_a()), 0::bigint,
+select is((select count(*) from public.perfiles    where id_tenant = tests.tenant_a()), 0::bigint,
     'B no ve perfiles de A');
-select is((select count(*) from public.areas       where tenant_id = tests.tenant_a()), 0::bigint,
+select is((select count(*) from public.areas       where id_tenant = tests.tenant_a()), 0::bigint,
     'B no ve áreas de A');
-select is((select count(*) from public.movimientos where tenant_id = tests.tenant_a()), 0::bigint,
+select is((select count(*) from public.movimientos where id_tenant = tests.tenant_a()), 0::bigint,
     'B no ve movimientos de A');
 select is((select count(*) from public.tenants     where id = tests.tenant_a()), 0::bigint,
     'B no ve la fila del tenant A');
 
 -- --- B tampoco puede ESCRIBIR en A ------------------------------------
 select throws_ok($$
-    insert into public.insumos (tenant_id, nombre)
+    insert into public.insumos (id_tenant, nombre)
     values (tests.tenant_a(), 'ZZ Intruso')
 $$, '42501', null, 'B no puede insertar insumos en A (RLS with check)');
 
 -- --- El empleado de A sí ve su propio tenant, completo ----------------
 select tests.como(tests.empleado_a());
 
-select is((select count(*) from public.insumos where tenant_id = tests.tenant_a() and activo), 3::bigint,
+select is((select count(*) from public.insumos where id_tenant = tests.tenant_a() and activo), 3::bigint,
     'empleado de A ve los 3 insumos de su tenant');
 select is((select count(*) from public.tenants), 1::bigint,
     'empleado de A ve exactamente un tenant (el suyo)');
