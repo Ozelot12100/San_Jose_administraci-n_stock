@@ -71,15 +71,15 @@ begin
         (tests.tenant_a(), 'ZZ Test Clínica A', 'zz-test-a'),
         (tests.tenant_b(), 'ZZ Test Clínica B', 'zz-test-b');
 
-    insert into public.areas (id, tenant_id, nombre) values
+    insert into public.areas (id, id_tenant, nombre) values
         (tests.area_almacen(),   tests.tenant_a(), 'ZZ Almacén'),
         (tests.area_urgencias(), tests.tenant_a(), 'ZZ Urgencias'),
         (tests.area_b(),         tests.tenant_b(), 'ZZ Área B');
 
-    insert into public.proveedores (id, tenant_id, nombre) values
+    insert into public.proveedores (id, id_tenant, nombre) values
         (tests.proveedor_a(), tests.tenant_a(), 'ZZ Proveedor Test');
 
-    insert into public.insumos (id, tenant_id, nombre, unidad, stock, stock_minimo, id_proveedor) values
+    insert into public.insumos (id, id_tenant, nombre, unidad, stock, stock_minimo, id_proveedor) values
         (tests.insumo_guantes(),  tests.tenant_a(), 'ZZ Guantes',  'caja',    40, 10, null),
         (tests.insumo_jeringas(), tests.tenant_a(), 'ZZ Jeringas', 'unidad',   8, 20, tests.proveedor_a()),
         (tests.insumo_gasas(),    tests.tenant_a(), 'ZZ Gasas',    'paquete', 120, 30, null),
@@ -90,7 +90,7 @@ begin
     perform tests.crear_usuario_auth(tests.sin_perfil_a(), 'zz-sin-perfil@test.local');
     perform tests.crear_usuario_auth(tests.admin_b(),      'zz-admin-b@test.local');
 
-    insert into public.perfiles (id, tenant_id, email, nombre_completo, rol, id_area) values
+    insert into public.perfiles (id, id_tenant, email, nombre_completo, rol, id_area) values
         (tests.admin_a(),    tests.tenant_a(), 'zz-admin-a@test.local',    'ZZ Admin A',    'administrador', null),
         (tests.empleado_a(), tests.tenant_a(), 'zz-empleado-a@test.local', 'ZZ Empleado A', 'empleado',      tests.area_almacen()),
         (tests.admin_b(),    tests.tenant_b(), 'zz-admin-b@test.local',    'ZZ Admin B',    'administrador', null);

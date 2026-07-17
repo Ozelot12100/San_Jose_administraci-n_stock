@@ -8,7 +8,7 @@ import { fakeCliente, fakeDeps, postJson } from '../_shared/fakes_test.ts';
 
 const URL_FN = 'http://localhost/functions/v1/crear-usuario';
 
-const PERFIL_ADMIN = { tenant_id: 'tenant-1', rol: 'administrador', activo: true };
+const PERFIL_ADMIN = { id_tenant: 'tenant-1', rol: 'administrador', activo: true };
 
 const BODY_VALIDO = {
   email: 'nuevo@clinica.local',
@@ -53,14 +53,14 @@ Deno.test('sin sesión válida → 401 no_autenticado', async () => {
 });
 
 Deno.test('llamante empleado → 403 no_autorizado', async () => {
-  const deps = depsConAdmin({ tenant_id: 'tenant-1', rol: 'empleado', activo: true });
+  const deps = depsConAdmin({ id_tenant: 'tenant-1', rol: 'empleado', activo: true });
   const res = await handler(postJson(URL_FN, BODY_VALIDO), deps);
   assertEquals(res.status, 403);
   assertEquals((await res.json()).error, 'no_autorizado');
 });
 
 Deno.test('llamante admin inactivo → 403 no_autorizado', async () => {
-  const deps = depsConAdmin({ tenant_id: 'tenant-1', rol: 'administrador', activo: false });
+  const deps = depsConAdmin({ id_tenant: 'tenant-1', rol: 'administrador', activo: false });
   const res = await handler(postJson(URL_FN, BODY_VALIDO), deps);
   assertEquals(res.status, 403);
   await res.body?.cancel();
@@ -129,7 +129,7 @@ Deno.test('área inexistente o de otro tenant → 400 area_invalida', async () =
 Deno.test('camino feliz → 201, hereda tenant y fuerza cambio de contraseña', async () => {
   const llamadas: { creados?: unknown[] } = {};
   const perfilCreado = {
-    id: 'usuario-nuevo-id', tenant_id: 'tenant-1',
+    id: 'usuario-nuevo-id', id_tenant: 'tenant-1',
     email: 'nuevo@clinica.local', rol: 'empleado',
     debe_cambiar_contrasena: true,
   };
@@ -143,7 +143,7 @@ Deno.test('camino feliz → 201, hereda tenant y fuerza cambio de contraseña', 
   const res = await handler(postJson(URL_FN, BODY_VALIDO), deps);
   assertEquals(res.status, 201);
   const cuerpo = await res.json();
-  assertEquals(cuerpo.perfil.tenant_id, 'tenant-1');
+  assertEquals(cuerpo.perfil.id_tenant, 'tenant-1');
   assertEquals(cuerpo.perfil.debe_cambiar_contrasena, true);
   // La cuenta Auth se creó confirmada (sin correo de verificación).
   const attrs = llamadas.creados![0] as Record<string, unknown>;

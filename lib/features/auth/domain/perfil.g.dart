@@ -8,7 +8,7 @@ part of 'perfil.dart';
 
 _$PerfilImpl _$$PerfilImplFromJson(Map<String, dynamic> json) => _$PerfilImpl(
   id: json['id'] as String,
-  tenantId: json['tenant_id'] as String,
+  tenantId: json['id_tenant'] as String,
   email: json['email'] as String,
   nombreCompleto: json['nombre_completo'] as String,
   rol: $enumDecode(_$RolUsuarioEnumMap, json['rol']),
@@ -20,7 +20,7 @@ _$PerfilImpl _$$PerfilImplFromJson(Map<String, dynamic> json) => _$PerfilImpl(
 Map<String, dynamic> _$$PerfilImplToJson(_$PerfilImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'tenant_id': instance.tenantId,
+      'id_tenant': instance.tenantId,
       'email': instance.email,
       'nombre_completo': instance.nombreCompleto,
       'rol': _$RolUsuarioEnumMap[instance.rol]!,

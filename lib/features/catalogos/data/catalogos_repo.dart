@@ -5,7 +5,7 @@ import '../../auth/presentation/sesion_controller.dart';
 import '../domain/area.dart';
 import '../domain/proveedor.dart';
 
-/// Catálogos (áreas y proveedores). RLS garantiza el tenant; el tenant_id
+/// Catálogos (áreas y proveedores). RLS garantiza el tenant; el id_tenant
 /// se envía en los INSERT porque la política WITH CHECK lo exige.
 class CatalogosRepo {
   CatalogosRepo(this._ref);
@@ -27,7 +27,7 @@ class CatalogosRepo {
 
   Future<void> crearArea(String nombre) async {
     await _ref.read(supabaseProvider).from('areas').insert({
-      'tenant_id': _tenantId,
+      'id_tenant': _tenantId,
       'nombre': nombre.trim(),
     });
   }
@@ -67,7 +67,7 @@ class CatalogosRepo {
     };
     final tabla = _ref.read(supabaseProvider).from('proveedores');
     if (id == null) {
-      await tabla.insert({...datos, 'tenant_id': _tenantId});
+      await tabla.insert({...datos, 'id_tenant': _tenantId});
     } else {
       await tabla.update(datos).eq('id', id);
     }

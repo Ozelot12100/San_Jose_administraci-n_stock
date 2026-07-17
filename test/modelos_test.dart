@@ -9,7 +9,7 @@ void main() {
   test('Perfil.fromJson parsea rol y bandera de contraseña', () {
     final perfil = Perfil.fromJson(const {
       'id': 'u1',
-      'tenant_id': 't1',
+      'id_tenant': 't1',
       'email': 'ana@x.com',
       'nombre_completo': 'Ana',
       'rol': 'administrador',

@@ -10,6 +10,11 @@
 -- dos `db reset` producen exactamente los mismos datos y las capturas de
 -- pantalla y los reportes se pueden comparar entre ejecuciones.
 --
+-- Los movimientos entran por interno_registrar_movimiento /
+-- interno_ajustar_stock (con fechas backdated): la invariante stock<->ledger
+-- vive en las funciones, no duplicada aquí. El seed solo DECIDE qué pasó;
+-- la BD garantiza que cuadre.
+--
 -- NO usar en producción: allí el tenant y el admin se crean con el runbook.
 -- Contraseñas demo, solo local.
 -- =====================================================================
@@ -35,7 +40,7 @@ begin
     values (v_tenant, 'Clínica San José', 'san-jose')
     on conflict (id) do nothing;
 
-    insert into public.areas (id, tenant_id, nombre) values
+    insert into public.areas (id, id_tenant, nombre) values
         (v_area_alm, v_tenant, 'Almacén'),
         (v_area_urg, v_tenant, 'Urgencias'),
         (v_area_con, v_tenant, 'Consulta Externa'),
@@ -43,16 +48,16 @@ begin
         (v_area_lab, v_tenant, 'Laboratorio')
     on conflict (id) do nothing;
 
-    insert into public.proveedores (id, tenant_id, nombre, telefono, direccion) values
+    insert into public.proveedores (id, id_tenant, nombre, telefono, direccion) values
         (v_prov1, v_tenant, 'Distribuidora Médica del Norte', '555-0100', 'Av. Salud 123, Col. Centro'),
         (v_prov2, v_tenant, 'Insumos Hospitalarios GAMA',     '555-0142', 'Calle Pino 45, Parque Industrial'),
         (v_prov3, v_tenant, 'Farmacéutica Vida S.A.',         '555-0177', 'Blvd. Reforma 890'),
         (v_prov4, v_tenant, 'Laboratorios Ruiz',              '555-0233', 'Av. Hidalgo 12')
     on conflict (id) do nothing;
 
-    -- Insumos. El stock se recalcula abajo a partir del historial: lo que se
-    -- pone aquí es solo el punto de partida.
-    insert into public.insumos (tenant_id, nombre, descripcion, unidad, stock, stock_minimo, id_proveedor) values
+    -- Insumos. El stock arranca en 0 y lo mueve el historial de abajo vía
+    -- las funciones internas: aquí solo se da de alta el catálogo.
+    insert into public.insumos (id_tenant, nombre, descripcion, unidad, stock, stock_minimo, id_proveedor) values
         (v_tenant, 'Guantes de nitrilo M',        'Caja con 100 piezas',        'caja',     0, 0, v_prov1),
         (v_tenant, 'Guantes de nitrilo L',        'Caja con 100 piezas',        'caja',     0, 0, v_prov1),
         (v_tenant, 'Guantes estériles 7.5',       'Par estéril individual',     'par',      0, 0, v_prov1),
@@ -77,7 +82,7 @@ begin
         (v_tenant, 'Lancetas para glucometría',   'Caja con 100 piezas',        'caja',     0, 0, v_prov4),
         (v_tenant, 'Papel para electrocardiógrafo','Rollo térmico 50mm',        'rollo',    0, 0, v_prov4),
         (v_tenant, 'Bolsas rojas RPBI',           'Paquete con 25 piezas',      'paquete',  0, 0, v_prov4)
-    on conflict (tenant_id, nombre) do nothing;
+    on conflict (id_tenant, nombre) do nothing;
 
     -- ------------------------------------------------------------------
     -- Usuarios de Supabase Auth + identidad email.
@@ -125,7 +130,7 @@ begin
 
     -- El ex empleado va inactivo a propósito: sirve para ver en la pantalla de
     -- usuarios cómo se muestra alguien dado de baja (y que ya no puede entrar).
-    insert into public.perfiles (id, tenant_id, email, nombre_completo, rol, id_area, activo) values
+    insert into public.perfiles (id, id_tenant, email, nombre_completo, rol, id_area, activo) values
         (v_admin, v_tenant, 'admin@sanjose.local',      'Administrador San José', 'administrador', null,      true),
         (v_emple, v_tenant, 'empleado@sanjose.local',   'Empleado Almacén',       'empleado',      v_area_alm, true),
         (v_enfer, v_tenant, 'enfermera@sanjose.local',  'Enfermera Urgencias',    'empleado',      v_area_urg, true),
@@ -134,11 +139,10 @@ begin
 end $$;
 
 -- =====================================================================
--- Historial: ~3 meses de entradas y salidas.
---
--- Se inserta directo (no vía RPC) porque el RPC depende de auth.uid(), que
--- aquí es null. A cambio hay que mantener la coherencia a mano: el stock
--- final se calcula recorriendo el historial, nunca se inventa por separado.
+-- Historial: ~3 meses de entradas y salidas, TODO vía funciones internas
+-- (backdating con p_fecha_utc). El seed decide qué pasó; la invariante
+-- stock<->ledger la garantiza la BD. El espejo local v_stock existe solo
+-- para DECIDIR cantidades; al final se verifica contra la tabla.
 -- =====================================================================
 do $$
 declare
@@ -158,6 +162,7 @@ declare
     n          int;
     d          int;
     v_stock    int;
+    v_real     int;
     v_cant     int;
     v_area     uuid;
     v_usuario  uuid;
@@ -168,13 +173,13 @@ declare
     v_diario   int;
 begin
     -- Si ya hay historial no se regenera (el seed es idempotente).
-    if exists (select 1 from public.movimientos where tenant_id = v_tenant) then
+    if exists (select 1 from public.movimientos where id_tenant = v_tenant) then
         return;
     end if;
 
     for r in
         select id, nombre, row_number() over (order by nombre) as n
-        from public.insumos where tenant_id = v_tenant order by nombre
+        from public.insumos where id_tenant = v_tenant order by nombre
     loop
         n := r.n;
         v_stock := 0;
@@ -197,13 +202,11 @@ begin
             if (d + n * 7) % 30 = 0 then
                 v_cant := v_lote;
                 v_stock := v_stock + v_cant;
-                insert into public.movimientos
-                    (tenant_id, tipo, cantidad, fecha_utc, id_insumo, id_usuario, id_area, observaciones)
-                values
-                    (v_tenant, 'entrada', v_cant, v_fecha, r.id,
-                     case when (n + d) % 3 = 0 then v_admin else v_emple end,
-                     v_area_alm,
-                     case when (n + d) % 4 = 0 then 'Recepción de pedido' else null end);
+                perform public.interno_registrar_movimiento(
+                    case when (n + d) % 3 = 0 then v_admin else v_emple end,
+                    r.id, 'entrada', v_cant, v_area_alm,
+                    case when (n + d) % 4 = 0 then 'Recepción de pedido' else null end,
+                    v_fecha);
             end if;
 
             -- Consumo: cada ~3 días, para que el stock se mantenga en cifras
@@ -216,17 +219,15 @@ begin
                 v_stock := v_stock - v_cant;
                 v_area := v_consumo[1 + (n + d) % 4];
                 -- La enfermera solo puede registrar en Urgencias; el resto de
-                -- áreas las registra el admin. Es la misma regla que impone el
-                -- RPC, así que los datos demo no contradicen a la app.
+                -- áreas las registra el admin. Es la misma regla que impone la
+                -- RPC pública, así que los datos demo no contradicen a la app.
                 if v_area = '22222222-2222-2222-2222-222222222202'::uuid then
                     v_usuario := v_enfer;
                 else
                     v_usuario := v_admin;
                 end if;
-                insert into public.movimientos
-                    (tenant_id, tipo, cantidad, fecha_utc, id_insumo, id_usuario, id_area, observaciones)
-                values
-                    (v_tenant, 'salida', v_cant, v_fecha, r.id, v_usuario, v_area, null);
+                perform public.interno_registrar_movimiento(
+                    v_usuario, r.id, 'salida', v_cant, v_area, null, v_fecha);
             end if;
         end loop;
 
@@ -234,12 +235,9 @@ begin
         -- de movimientos y los reportes muestren también ese tipo.
         if n % 11 = 3 and v_stock > 4 then
             v_cant := 2;
-            insert into public.movimientos
-                (tenant_id, tipo, cantidad, fecha_utc, id_insumo, id_usuario, id_area, observaciones)
-            values
-                (v_tenant, 'ajuste', v_cant, date_trunc('day', now() - interval '3 days') + interval '16 hours',
-                 r.id, v_admin, v_area_alm,
-                 'Conteo físico [ajuste ' || v_stock::text || ' -> ' || (v_stock - v_cant)::text || ']');
+            perform public.interno_ajustar_stock(
+                v_admin, r.id, v_area_alm, v_stock - v_cant, 'Conteo físico',
+                date_trunc('day', now() - interval '3 days') + interval '16 hours');
             v_stock := v_stock - v_cant;
         end if;
 
@@ -258,19 +256,24 @@ begin
                     exit when v_stock <= v_objetivo;
                     v_cant := least(v_stock - v_objetivo, v_diario);
                     v_stock := v_stock - v_cant;
-                    insert into public.movimientos
-                        (tenant_id, tipo, cantidad, fecha_utc, id_insumo, id_usuario, id_area, observaciones)
-                    values
-                        (v_tenant, 'salida', v_cant,
-                         date_trunc('day', now() - (d * interval '1 day')) + interval '17 hours',
-                         r.id, v_enfer, v_consumo[1],
-                         case when d = 10 then 'Reposición de carro de curaciones' else null end);
+                    perform public.interno_registrar_movimiento(
+                        v_enfer, r.id, 'salida', v_cant, v_consumo[1],
+                        case when d = 10 then 'Reposición de carro de curaciones' else null end,
+                        date_trunc('day', now() - (d * interval '1 day')) + interval '17 hours');
                 end loop;
             end if;
         end if;
 
-        update public.insumos
-        set stock = v_stock, stock_minimo = v_minimo, actualizado_en = now()
-        where id = r.id;
+        -- El punto de reorden es catálogo (editable); el stock NO se toca:
+        -- ya lo dejó exacto la cadena de movimientos.
+        update public.insumos set stock_minimo = v_minimo where id = r.id;
+
+        -- Autocomprobación: el espejo local y la tabla deben coincidir. Si
+        -- divergen hay un bug en el seed (o en las funciones internas).
+        select stock into v_real from public.insumos where id = r.id;
+        if v_real <> v_stock then
+            raise exception 'seed incoherente en "%": espejo % vs tabla %',
+                r.nombre, v_stock, v_real;
+        end if;
     end loop;
 end $$;

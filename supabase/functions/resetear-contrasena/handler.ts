@@ -47,7 +47,7 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
 
   const { data: perfil } = await comoLlamante
     .from('perfiles')
-    .select('tenant_id, rol, activo')
+    .select('id_tenant, rol, activo')
     .eq('id', userData.user.id)
     .maybeSingle();
   if (!perfil || perfil.rol !== 'administrador' || !perfil.activo) {
@@ -72,10 +72,10 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
   // El objetivo debe pertenecer al MISMO tenant del administrador.
   const { data: objetivo } = await admin
     .from('perfiles')
-    .select('id, tenant_id')
+    .select('id, id_tenant')
     .eq('id', idUsuario)
     .maybeSingle();
-  if (!objetivo || objetivo.tenant_id !== perfil.tenant_id) {
+  if (!objetivo || objetivo.id_tenant !== perfil.id_tenant) {
     return jsonResponse({ error: 'usuario_inexistente' }, 404);
   }
 
