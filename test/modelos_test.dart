@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:san_jose_sistema_de_inventario/features/auth/domain/perfil.dart';
+import 'package:san_jose_sistema_de_inventario/features/catalogos/domain/area.dart';
+import 'package:san_jose_sistema_de_inventario/features/catalogos/domain/proveedor.dart';
 import 'package:san_jose_sistema_de_inventario/features/insumos/domain/insumo.dart';
 import 'package:san_jose_sistema_de_inventario/features/movimientos/domain/movimiento.dart';
 
@@ -67,6 +69,25 @@ void main() {
     });
     expect(insumo.proveedorNombre, 'Farmacéutica Vida S.A.');
     expect(insumo.bajoStock, isTrue);
+  });
+
+  test('Area y Proveedor parsean las filas de catálogo', () {
+    final area = Area.fromJson(const {
+      'id': 'a1',
+      'nombre': 'Urgencias',
+      'activo': true,
+    });
+    expect(area.nombre, 'Urgencias');
+
+    final proveedor = Proveedor.fromJson(const {
+      'id': 'p1',
+      'nombre': 'Distribuidora Norte',
+      'telefono': null,
+      'direccion': 'Av. Siempre Viva 123',
+      'activo': false,
+    });
+    expect(proveedor.telefono, isNull);
+    expect(proveedor.activo, isFalse);
   });
 
   test('Movimiento.fromJson parsea tipo, fecha UTC y nombres embebidos', () {
