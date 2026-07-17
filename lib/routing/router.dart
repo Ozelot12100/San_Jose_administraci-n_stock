@@ -24,7 +24,11 @@ const _rutasAdmin = {'/proveedores', '/areas', '/usuarios', '/reportes'};
 /// testearla sin montar el router.
 @visibleForTesting
 String? decidirRedirect(SesionEstado sesion, String destino) {
-  if (sesion is SesionCargando) return '/arranque';
+  if (sesion is SesionCargando || sesion is SesionErrorCarga) {
+    // El error de carga también vive en /arranque: ahí se ofrece reintentar
+    // sin degradar la sesión.
+    return destino == '/arranque' ? null : '/arranque';
+  }
   if (sesion is SesionAnonima) {
     return destino == '/login' ? null : '/login';
   }
@@ -93,10 +97,48 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class _PantallaArranque extends StatelessWidget {
+/// Pantalla de /arranque: spinner mientras carga la sesión y, si el perfil
+/// no se pudo cargar (red caída), el error con reintento — sin degradar la
+/// sesión ni expulsar al login.
+class _PantallaArranque extends ConsumerWidget {
   const _PantallaArranque();
 
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sesion = ref.watch(sesionProvider);
+    if (sesion is! SesionErrorCarga) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.wifi_off_rounded, size: 48),
+              const SizedBox(height: 16),
+              const Text(
+                'No se pudo cargar tu perfil.\nRevisa tu conexión.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => ref
+                    .read(sesionProvider.notifier)
+                    .reintentarCargarPerfil(),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reintentar'),
+              ),
+              TextButton(
+                onPressed: () =>
+                    ref.read(sesionProvider.notifier).cerrarSesion(),
+                child: const Text('Cerrar sesión'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

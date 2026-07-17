@@ -33,12 +33,12 @@ mixin _$Movimiento {
   @JsonKey(name: 'id_area')
   String get idArea => throw _privateConstructorUsedError;
   String? get observaciones =>
-      throw _privateConstructorUsedError; // Nombres embebidos desde PostgREST (pueden faltar según el select)
-  @JsonKey(name: 'insumos', fromJson: _nombre)
+      throw _privateConstructorUsedError; // Nombres relacionados, aplanados por la capa de datos (pueden faltar).
+  @JsonKey(name: 'insumo_nombre')
   String? get insumoNombre => throw _privateConstructorUsedError;
-  @JsonKey(name: 'areas', fromJson: _nombre)
+  @JsonKey(name: 'area_nombre')
   String? get areaNombre => throw _privateConstructorUsedError;
-  @JsonKey(name: 'perfiles', fromJson: _nombreCompleto)
+  @JsonKey(name: 'usuario_nombre')
   String? get usuarioNombre => throw _privateConstructorUsedError;
 
   /// Serializes this Movimiento to a JSON map.
@@ -67,9 +67,9 @@ abstract class $MovimientoCopyWith<$Res> {
     @JsonKey(name: 'id_usuario') String idUsuario,
     @JsonKey(name: 'id_area') String idArea,
     String? observaciones,
-    @JsonKey(name: 'insumos', fromJson: _nombre) String? insumoNombre,
-    @JsonKey(name: 'areas', fromJson: _nombre) String? areaNombre,
-    @JsonKey(name: 'perfiles', fromJson: _nombreCompleto) String? usuarioNombre,
+    @JsonKey(name: 'insumo_nombre') String? insumoNombre,
+    @JsonKey(name: 'area_nombre') String? areaNombre,
+    @JsonKey(name: 'usuario_nombre') String? usuarioNombre,
   });
 }
 
@@ -181,9 +181,9 @@ abstract class _$$MovimientoImplCopyWith<$Res>
     @JsonKey(name: 'id_usuario') String idUsuario,
     @JsonKey(name: 'id_area') String idArea,
     String? observaciones,
-    @JsonKey(name: 'insumos', fromJson: _nombre) String? insumoNombre,
-    @JsonKey(name: 'areas', fromJson: _nombre) String? areaNombre,
-    @JsonKey(name: 'perfiles', fromJson: _nombreCompleto) String? usuarioNombre,
+    @JsonKey(name: 'insumo_nombre') String? insumoNombre,
+    @JsonKey(name: 'area_nombre') String? areaNombre,
+    @JsonKey(name: 'usuario_nombre') String? usuarioNombre,
   });
 }
 
@@ -287,9 +287,9 @@ class _$MovimientoImpl implements _Movimiento {
     @JsonKey(name: 'id_usuario') required this.idUsuario,
     @JsonKey(name: 'id_area') required this.idArea,
     this.observaciones,
-    @JsonKey(name: 'insumos', fromJson: _nombre) this.insumoNombre,
-    @JsonKey(name: 'areas', fromJson: _nombre) this.areaNombre,
-    @JsonKey(name: 'perfiles', fromJson: _nombreCompleto) this.usuarioNombre,
+    @JsonKey(name: 'insumo_nombre') this.insumoNombre,
+    @JsonKey(name: 'area_nombre') this.areaNombre,
+    @JsonKey(name: 'usuario_nombre') this.usuarioNombre,
   });
 
   factory _$MovimientoImpl.fromJson(Map<String, dynamic> json) =>
@@ -315,15 +315,15 @@ class _$MovimientoImpl implements _Movimiento {
   final String idArea;
   @override
   final String? observaciones;
-  // Nombres embebidos desde PostgREST (pueden faltar según el select)
+  // Nombres relacionados, aplanados por la capa de datos (pueden faltar).
   @override
-  @JsonKey(name: 'insumos', fromJson: _nombre)
+  @JsonKey(name: 'insumo_nombre')
   final String? insumoNombre;
   @override
-  @JsonKey(name: 'areas', fromJson: _nombre)
+  @JsonKey(name: 'area_nombre')
   final String? areaNombre;
   @override
-  @JsonKey(name: 'perfiles', fromJson: _nombreCompleto)
+  @JsonKey(name: 'usuario_nombre')
   final String? usuarioNombre;
 
   @override
@@ -398,10 +398,9 @@ abstract class _Movimiento implements Movimiento {
     @JsonKey(name: 'id_usuario') required final String idUsuario,
     @JsonKey(name: 'id_area') required final String idArea,
     final String? observaciones,
-    @JsonKey(name: 'insumos', fromJson: _nombre) final String? insumoNombre,
-    @JsonKey(name: 'areas', fromJson: _nombre) final String? areaNombre,
-    @JsonKey(name: 'perfiles', fromJson: _nombreCompleto)
-    final String? usuarioNombre,
+    @JsonKey(name: 'insumo_nombre') final String? insumoNombre,
+    @JsonKey(name: 'area_nombre') final String? areaNombre,
+    @JsonKey(name: 'usuario_nombre') final String? usuarioNombre,
   }) = _$MovimientoImpl;
 
   factory _Movimiento.fromJson(Map<String, dynamic> json) =
@@ -426,15 +425,15 @@ abstract class _Movimiento implements Movimiento {
   @JsonKey(name: 'id_area')
   String get idArea;
   @override
-  String? get observaciones; // Nombres embebidos desde PostgREST (pueden faltar según el select)
+  String? get observaciones; // Nombres relacionados, aplanados por la capa de datos (pueden faltar).
   @override
-  @JsonKey(name: 'insumos', fromJson: _nombre)
+  @JsonKey(name: 'insumo_nombre')
   String? get insumoNombre;
   @override
-  @JsonKey(name: 'areas', fromJson: _nombre)
+  @JsonKey(name: 'area_nombre')
   String? get areaNombre;
   @override
-  @JsonKey(name: 'perfiles', fromJson: _nombreCompleto)
+  @JsonKey(name: 'usuario_nombre')
   String? get usuarioNombre;
 
   /// Create a copy of Movimiento

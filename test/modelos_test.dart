@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:san_jose_sistema_de_inventario/features/auth/domain/perfil.dart';
 import 'package:san_jose_sistema_de_inventario/features/catalogos/domain/area.dart';
 import 'package:san_jose_sistema_de_inventario/features/catalogos/domain/proveedor.dart';
+import 'package:san_jose_sistema_de_inventario/features/insumos/data/insumos_repo.dart';
 import 'package:san_jose_sistema_de_inventario/features/insumos/domain/insumo.dart';
+import 'package:san_jose_sistema_de_inventario/features/movimientos/data/movimientos_repo.dart';
 import 'package:san_jose_sistema_de_inventario/features/movimientos/domain/movimiento.dart';
 
 void main() {
@@ -22,8 +24,10 @@ void main() {
     expect(perfil.idArea, isNull);
   });
 
-  test('Insumo.fromJson lee proveedor embebido de PostgREST y bajoStock', () {
-    final insumo = Insumo.fromJson(const {
+  // El desanidado de los joins de PostgREST vive en la capa de datos
+  // (aplanarInsumo/aplanarMovimiento); el dominio solo lee claves planas.
+  test('aplanarInsumo + fromJson leen el join embebido y bajoStock', () {
+    final insumo = Insumo.fromJson(aplanarInsumo(const {
       'id': 'i1',
       'nombre': 'Jeringa',
       'descripcion': null,
@@ -33,20 +37,20 @@ void main() {
       'id_proveedor': 'p1',
       'proveedores': {'nombre': 'Distribuidora Norte'},
       'activo': true,
-    });
+    }));
     expect(insumo.proveedorNombre, 'Distribuidora Norte');
     expect(insumo.bajoStock, isTrue);
   });
 
-  test('Insumo.fromJson tolera proveedor ausente (sin dummies id=0)', () {
-    final insumo = Insumo.fromJson(const {
+  test('aplanarInsumo tolera proveedor ausente (sin dummies id=0)', () {
+    final insumo = Insumo.fromJson(aplanarInsumo(const {
       'id': 'i2',
       'nombre': 'Gasa',
       'stock': 100,
       'stock_minimo': 10,
       'proveedores': null,
       'activo': true,
-    });
+    }));
     expect(insumo.proveedorNombre, isNull);
     expect(insumo.bajoStock, isFalse);
   });
@@ -55,9 +59,8 @@ void main() {
   // devuelve el join anidado sino una columna plana. Leer solo la anidada hacía
   // que TODAS las alertas dijeran "sin proveedor" justo en la pantalla desde la
   // que se pide material.
-  test('Insumo.fromJson lee el proveedor plano de la vista insumos_bajo_stock',
-      () {
-    final insumo = Insumo.fromJson(const {
+  test('aplanarInsumo respeta el proveedor plano de la vista bajo stock', () {
+    final insumo = Insumo.fromJson(aplanarInsumo(const {
       'id': 'i3',
       'nombre': 'Alcohol etílico 70%',
       'unidad': 'botella',
@@ -66,7 +69,7 @@ void main() {
       'id_proveedor': 'p3',
       'proveedor_nombre': 'Farmacéutica Vida S.A.',
       'activo': true,
-    });
+    }));
     expect(insumo.proveedorNombre, 'Farmacéutica Vida S.A.');
     expect(insumo.bajoStock, isTrue);
   });
@@ -90,8 +93,8 @@ void main() {
     expect(proveedor.activo, isFalse);
   });
 
-  test('Movimiento.fromJson parsea tipo, fecha UTC y nombres embebidos', () {
-    final mov = Movimiento.fromJson(const {
+  test('aplanarMovimiento + fromJson parsean tipo, fecha UTC y nombres', () {
+    final mov = Movimiento.fromJson(aplanarMovimiento(const {
       'id': 'm1',
       'tipo': 'salida',
       'cantidad': 3,
@@ -103,7 +106,7 @@ void main() {
       'insumos': {'nombre': 'Jeringa'},
       'areas': {'nombre': 'Urgencias'},
       'perfiles': {'nombre_completo': 'Ana'},
-    });
+    }));
     expect(mov.tipo, TipoMovimiento.salida);
     expect(mov.fechaUtc.isUtc, isTrue);
     expect(mov.insumoNombre, 'Jeringa');

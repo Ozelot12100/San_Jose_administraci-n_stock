@@ -18,10 +18,12 @@ class CatalogosRepo {
   }
 
   // ----------------------------- Áreas -----------------------------
-  Future<List<Area>> areas({bool incluirInactivas = false}) async {
-    var query = _ref.read(supabaseProvider).from('areas').select();
-    if (!incluirInactivas) query = query.eq('activo', true);
-    final filas = await query.order('nombre', ascending: true);
+  Future<List<Area>> areas() async {
+    final filas = await _ref
+        .read(supabaseProvider)
+        .from('areas')
+        .select()
+        .order('nombre', ascending: true);
     return filas.map(Area.fromJson).toList();
   }
 
@@ -47,10 +49,12 @@ class CatalogosRepo {
   }
 
   // -------------------------- Proveedores --------------------------
-  Future<List<Proveedor>> proveedores({bool incluirInactivos = false}) async {
-    var query = _ref.read(supabaseProvider).from('proveedores').select();
-    if (!incluirInactivos) query = query.eq('activo', true);
-    final filas = await query.order('nombre', ascending: true);
+  Future<List<Proveedor>> proveedores() async {
+    final filas = await _ref
+        .read(supabaseProvider)
+        .from('proveedores')
+        .select()
+        .order('nombre', ascending: true);
     return filas.map(Proveedor.fromJson).toList();
   }
 
@@ -83,18 +87,26 @@ class CatalogosRepo {
 
 final catalogosRepoProvider = Provider<CatalogosRepo>(CatalogosRepo.new);
 
-final areasProvider = FutureProvider<List<Area>>(
+/// UN solo fetch por catálogo; las variantes "solo activos" se derivan en
+/// cliente de la misma caché. Antes había dos providers por catálogo (dos
+/// round-trips y doble invalidación manual tras cada mutación — fuente de
+/// inconsistencias si se olvidaba uno). Ahora basta invalidar el *Todas.
+final areasTodasProvider = FutureProvider<List<Area>>(
   (ref) => ref.watch(catalogosRepoProvider).areas(),
 );
 
-final areasTodasProvider = FutureProvider<List<Area>>(
-  (ref) => ref.watch(catalogosRepoProvider).areas(incluirInactivas: true),
-);
-
-final proveedoresProvider = FutureProvider<List<Proveedor>>(
-  (ref) => ref.watch(catalogosRepoProvider).proveedores(),
+final areasProvider = Provider<AsyncValue<List<Area>>>(
+  (ref) => ref
+      .watch(areasTodasProvider)
+      .whenData((areas) => [for (final a in areas) if (a.activo) a]),
 );
 
 final proveedoresTodosProvider = FutureProvider<List<Proveedor>>(
-  (ref) => ref.watch(catalogosRepoProvider).proveedores(incluirInactivos: true),
+  (ref) => ref.watch(catalogosRepoProvider).proveedores(),
+);
+
+final proveedoresProvider = Provider<AsyncValue<List<Proveedor>>>(
+  (ref) => ref
+      .watch(proveedoresTodosProvider)
+      .whenData((provs) => [for (final p in provs) if (p.activo) p]),
 );

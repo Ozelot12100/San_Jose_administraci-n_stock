@@ -25,6 +25,16 @@ Set-Location $raiz
 
 if (-not $env:VERCEL_TOKEN) { throw "Falta la variable de entorno VERCEL_TOKEN." }
 
+# El CSP de web/vercel.json y el SUPABASE_URL del build son dos fuentes de
+# verdad que DEBEN apuntar al mismo dominio: si divergen, la app compila
+# pero el navegador bloquea toda la red en runtime (sin error de build).
+$dominioSupabase = ([uri]$SupabaseUrl).Host
+$csp = (Get-Content web\vercel.json -Raw)
+if ($csp -notmatch [regex]::Escape("https://$dominioSupabase")) {
+    throw "web/vercel.json no permite $dominioSupabase en su CSP (connect-src). Sincroniza el dominio antes de publicar."
+}
+Write-Host "    csp <-> supabase url: ok ($dominioSupabase)" -ForegroundColor DarkGray
+
 Write-Host "==> Verificando el codigo" -ForegroundColor Cyan
 flutter analyze
 if ($LASTEXITCODE -ne 0) { throw "flutter analyze fallo: no se publica." }

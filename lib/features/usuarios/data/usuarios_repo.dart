@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
 
 import '../../../core/supabase_clients.dart';
 import '../../auth/domain/perfil.dart';
@@ -35,7 +36,11 @@ class UsuariosRepo {
       'id_area': idArea,
     });
     if (res.status != 201) {
-      throw StateError('crear-usuario devolvió ${res.status}');
+      // Mismo tipo que lanza functions.invoke en errores 4xx/5xx: TODO fallo
+      // de Edge Function viaja como FunctionException y core/errores.dart lo
+      // traduce en un único lugar (antes este camino lanzaba StateError y el
+      // usuario veía "error inesperado" en vez del mensaje específico).
+      throw FunctionException(status: res.status, details: res.data);
     }
   }
 
@@ -51,7 +56,7 @@ class UsuariosRepo {
       'password': password,
     });
     if (res.status != 200) {
-      throw StateError('resetear-contrasena devolvió ${res.status}');
+      throw FunctionException(status: res.status, details: res.data);
     }
   }
 

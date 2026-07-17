@@ -14,7 +14,7 @@ _$InsumoImpl _$$InsumoImplFromJson(Map<String, dynamic> json) => _$InsumoImpl(
   stock: (json['stock'] as num).toInt(),
   stockMinimo: (json['stock_minimo'] as num).toInt(),
   idProveedor: json['id_proveedor'] as String?,
-  proveedorNombre: _leerProveedor(json, 'proveedores') as String?,
+  proveedorNombre: json['proveedor_nombre'] as String?,
   activo: json['activo'] as bool,
 );
 
@@ -27,6 +27,6 @@ Map<String, dynamic> _$$InsumoImplToJson(_$InsumoImpl instance) =>
       'stock': instance.stock,
       'stock_minimo': instance.stockMinimo,
       'id_proveedor': instance.idProveedor,
-      'proveedores': instance.proveedorNombre,
+      'proveedor_nombre': instance.proveedorNombre,
       'activo': instance.activo,
     };

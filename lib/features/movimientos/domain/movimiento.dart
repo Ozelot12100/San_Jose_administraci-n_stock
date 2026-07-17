@@ -22,6 +22,9 @@ extension TipoMovimientoX on TipoMovimiento {
       };
 }
 
+/// Modelo de dominio PURO: solo claves planas. El desanidado de los joins
+/// de PostgREST (`insumos: {nombre}`, etc.) es asunto de la capa de datos
+/// (aplanarMovimiento en movimientos_repo.dart), no del dominio.
 @freezed
 class Movimiento with _$Movimiento {
   const factory Movimiento({
@@ -33,22 +36,12 @@ class Movimiento with _$Movimiento {
     @JsonKey(name: 'id_usuario') required String idUsuario,
     @JsonKey(name: 'id_area') required String idArea,
     String? observaciones,
-    // Nombres embebidos desde PostgREST (pueden faltar según el select)
-    @JsonKey(name: 'insumos', fromJson: _nombre) String? insumoNombre,
-    @JsonKey(name: 'areas', fromJson: _nombre) String? areaNombre,
-    @JsonKey(name: 'perfiles', fromJson: _nombreCompleto) String? usuarioNombre,
+    // Nombres relacionados, aplanados por la capa de datos (pueden faltar).
+    @JsonKey(name: 'insumo_nombre') String? insumoNombre,
+    @JsonKey(name: 'area_nombre') String? areaNombre,
+    @JsonKey(name: 'usuario_nombre') String? usuarioNombre,
   }) = _Movimiento;
 
   factory Movimiento.fromJson(Map<String, dynamic> json) =>
       _$MovimientoFromJson(json);
 }
-
-String? _nombre(Object? json) => switch (json) {
-      {'nombre': final String n} => n,
-      _ => null,
-    };
-
-String? _nombreCompleto(Object? json) => switch (json) {
-      {'nombre_completo': final String n} => n,
-      _ => null,
-    };
