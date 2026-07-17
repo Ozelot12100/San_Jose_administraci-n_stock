@@ -17,8 +17,8 @@ despliegue en [Migracion/RUNBOOK_PRODUCCION.md](Migracion/RUNBOOK_PRODUCCION.md)
 | Frontend | Flutter Web (PWA) · Riverpod · go_router · freezed |
 | Backend | Supabase: Postgres 15+, Auth (JWT + bcrypt), Row Level Security, Edge Functions |
 | Multi-tenant | Columna `tenant_id` + políticas RLS: cada clínica solo ve sus datos |
-| Stock | RPC transaccional `registrar_movimiento` (`FOR UPDATE`, `CHECK stock >= 0`) |
-| Auditoría | `movimientos` es un ledger inmutable; correcciones vía tipo `ajuste`. `insumos.stock` no es escribible desde el cliente (`grant` por columna en 0005): el saldo solo se mueve por las RPC, así que todo cambio queda en el historial |
+| Stock | RPCs transaccionales `registrar_movimiento`/`ajustar_stock` sobre funciones internas (`FOR UPDATE`, `CHECK stock >= 0`); solo los ajustes referencian al movimiento corregido (`id_movimiento_ajustado`) |
+| Auditoría | `movimientos` es un ledger inmutable; correcciones vía tipo `ajuste`. `insumos.stock` no es escribible desde el cliente (`grant` por columna): el saldo solo se mueve por las RPC, así que todo cambio queda en el historial |
 | Reportes | Generados en el cliente (PDF/CSV) con sanitización anti fórmula-injection |
 
 Reglas de negocio clave, **garantizadas por la base de datos** (no por el cliente):
@@ -56,13 +56,13 @@ Usuarios demo del seed local:
 | `enfermera@sanjose.local` | `Empleado123!` | empleado (Urgencias) |
 | `exempleado@sanjose.local` | `Empleado123!` | empleado **inactivo** (para ver la baja) |
 
-Verificación:
+Verificación (las tres suites corren también en CI en cada push/PR):
 
 ```powershell
-flutter analyze ; flutter test        # análisis + suite (sanitizador CSV, modelos, login)
-# Suite SQL (aislamiento multi-tenant, RPC atómica, ledger inmutable):
-docker exec -i (docker ps --format '{{.Names}}' | Select-String supabase_db_San).ToString().Trim() `
-  psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < supabase/tests/verificacion.sql
+flutter analyze ; flutter test   # análisis + 31 tests (sesión, guard, modelos, CSV)
+supabase test db                 # 122 aserciones pgTAP: RLS, RPCs, ledger inmutable
+# Edge Functions (Deno local o vía Docker):
+docker run --rm -v "${PWD}/supabase/functions:/app" -w /app denoland/deno:2.1.4 test --allow-env
 ```
 
 ## Build de producción (PWA)
@@ -80,17 +80,23 @@ datos del sistema viejo: ver **[Migracion/RUNBOOK_PRODUCCION.md](Migracion/RUNBO
 ## Estructura del repo
 
 ```
-lib/                  frontend nuevo (features/<dominio>/{data,domain,presentation})
-supabase/migrations/  esquema, RLS y RPCs (fuente de verdad de la BD)
-supabase/functions/   Edge Functions: crear-usuario, resetear-contrasena
-supabase/tests/       suite SQL de verificación (11 checks)
+lib/                  frontend (features/<dominio>/{data,domain,presentation})
+supabase/migrations/  baseline v2: esquema, RLS/grants y RPCs (fuente de verdad de la BD)
+supabase/functions/   Edge Functions (handlers testeables + _shared/): crear-usuario, resetear-contrasena
+supabase/tests/       suite pgTAP (supabase test db): 122 aserciones de comportamiento
+test/                 tests Dart (máquina de sesión, guard del router, modelos, exportador)
+.github/workflows/    CI: pgTAP + Deno + Flutter en paralelo
 Migracion/            pipeline MySQL legacy -> Supabase + runbooks
-legacy/               sistema anterior archivado (Flutter desktop + API .NET + MySQL)
+legacy/               archivo histórico: app anterior + migraciones v1 (nada lo referencia)
 ```
+
+La app se distribuye SOLO como PWA (web/): no hay carpetas de plataformas
+nativas. Si algún día se quisiera un build nativo: `flutter create .`
+las regenera.
 
 ## Multi-tenant: dar de alta otra clínica
 
 1. Insertar el tenant: `insert into tenants (nombre, slug) values ('Clínica X', 'clinica-x');`
 2. Crear su primer administrador (panel de Supabase Auth o Edge Function) con
-   perfil `rol = 'administrador'` y ese `tenant_id`.
+   perfil `rol = 'administrador'` y ese `id_tenant`.
 3. Listo: RLS aísla sus datos; la misma PWA sirve a todas las clínicas.
