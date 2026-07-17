@@ -30,7 +30,7 @@ class UsuariosScreen extends ConsumerWidget {
         alReintentar: () => ref.invalidate(usuariosProvider),
         datos: (lista) {
           final nombresArea = {
-            for (final a in areas.valueOrNull ?? []) a.id: a.nombre,
+            for (final a in areas.value ?? []) a.id: a.nombre,
           };
           return ListView(
             padding: const EdgeInsets.only(bottom: 88),
