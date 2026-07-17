@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,349 +9,290 @@ part of 'perfil.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-Perfil _$PerfilFromJson(Map<String, dynamic> json) {
-  return _Perfil.fromJson(json);
-}
 
 /// @nodoc
 mixin _$Perfil {
-  String get id => throw _privateConstructorUsedError;
-  @JsonKey(name: 'id_tenant')
-  String get tenantId => throw _privateConstructorUsedError;
-  String get email => throw _privateConstructorUsedError;
-  @JsonKey(name: 'nombre_completo')
-  String get nombreCompleto => throw _privateConstructorUsedError;
-  RolUsuario get rol => throw _privateConstructorUsedError;
-  @JsonKey(name: 'id_area')
-  String? get idArea => throw _privateConstructorUsedError;
-  bool get activo => throw _privateConstructorUsedError;
-  @JsonKey(name: 'debe_cambiar_contrasena')
-  bool get debeCambiarContrasena => throw _privateConstructorUsedError;
+
+ String get id;@JsonKey(name: 'id_tenant') String get tenantId; String get email;@JsonKey(name: 'nombre_completo') String get nombreCompleto; RolUsuario get rol;@JsonKey(name: 'id_area') String? get idArea; bool get activo;@JsonKey(name: 'debe_cambiar_contrasena') bool get debeCambiarContrasena;
+/// Create a copy of Perfil
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PerfilCopyWith<Perfil> get copyWith => _$PerfilCopyWithImpl<Perfil>(this as Perfil, _$identity);
 
   /// Serializes this Perfil to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of Perfil
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $PerfilCopyWith<Perfil> get copyWith => throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Perfil&&(identical(other.id, id) || other.id == id)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.email, email) || other.email == email)&&(identical(other.nombreCompleto, nombreCompleto) || other.nombreCompleto == nombreCompleto)&&(identical(other.rol, rol) || other.rol == rol)&&(identical(other.idArea, idArea) || other.idArea == idArea)&&(identical(other.activo, activo) || other.activo == activo)&&(identical(other.debeCambiarContrasena, debeCambiarContrasena) || other.debeCambiarContrasena == debeCambiarContrasena));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,tenantId,email,nombreCompleto,rol,idArea,activo,debeCambiarContrasena);
+
+@override
+String toString() {
+  return 'Perfil(id: $id, tenantId: $tenantId, email: $email, nombreCompleto: $nombreCompleto, rol: $rol, idArea: $idArea, activo: $activo, debeCambiarContrasena: $debeCambiarContrasena)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $PerfilCopyWith<$Res> {
-  factory $PerfilCopyWith(Perfil value, $Res Function(Perfil) then) =
-      _$PerfilCopyWithImpl<$Res, Perfil>;
-  @useResult
-  $Res call({
-    String id,
-    @JsonKey(name: 'id_tenant') String tenantId,
-    String email,
-    @JsonKey(name: 'nombre_completo') String nombreCompleto,
-    RolUsuario rol,
-    @JsonKey(name: 'id_area') String? idArea,
-    bool activo,
-    @JsonKey(name: 'debe_cambiar_contrasena') bool debeCambiarContrasena,
-  });
-}
+abstract mixin class $PerfilCopyWith<$Res>  {
+  factory $PerfilCopyWith(Perfil value, $Res Function(Perfil) _then) = _$PerfilCopyWithImpl;
+@useResult
+$Res call({
+ String id,@JsonKey(name: 'id_tenant') String tenantId, String email,@JsonKey(name: 'nombre_completo') String nombreCompleto, RolUsuario rol,@JsonKey(name: 'id_area') String? idArea, bool activo,@JsonKey(name: 'debe_cambiar_contrasena') bool debeCambiarContrasena
+});
 
+
+
+
+}
 /// @nodoc
-class _$PerfilCopyWithImpl<$Res, $Val extends Perfil>
+class _$PerfilCopyWithImpl<$Res>
     implements $PerfilCopyWith<$Res> {
-  _$PerfilCopyWithImpl(this._value, this._then);
+  _$PerfilCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final Perfil _self;
+  final $Res Function(Perfil) _then;
 
-  /// Create a copy of Perfil
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? tenantId = null,
-    Object? email = null,
-    Object? nombreCompleto = null,
-    Object? rol = null,
-    Object? idArea = freezed,
-    Object? activo = null,
-    Object? debeCambiarContrasena = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            id:
-                null == id
-                    ? _value.id
-                    : id // ignore: cast_nullable_to_non_nullable
-                        as String,
-            tenantId:
-                null == tenantId
-                    ? _value.tenantId
-                    : tenantId // ignore: cast_nullable_to_non_nullable
-                        as String,
-            email:
-                null == email
-                    ? _value.email
-                    : email // ignore: cast_nullable_to_non_nullable
-                        as String,
-            nombreCompleto:
-                null == nombreCompleto
-                    ? _value.nombreCompleto
-                    : nombreCompleto // ignore: cast_nullable_to_non_nullable
-                        as String,
-            rol:
-                null == rol
-                    ? _value.rol
-                    : rol // ignore: cast_nullable_to_non_nullable
-                        as RolUsuario,
-            idArea:
-                freezed == idArea
-                    ? _value.idArea
-                    : idArea // ignore: cast_nullable_to_non_nullable
-                        as String?,
-            activo:
-                null == activo
-                    ? _value.activo
-                    : activo // ignore: cast_nullable_to_non_nullable
-                        as bool,
-            debeCambiarContrasena:
-                null == debeCambiarContrasena
-                    ? _value.debeCambiarContrasena
-                    : debeCambiarContrasena // ignore: cast_nullable_to_non_nullable
-                        as bool,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of Perfil
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? tenantId = null,Object? email = null,Object? nombreCompleto = null,Object? rol = null,Object? idArea = freezed,Object? activo = null,Object? debeCambiarContrasena = null,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
+as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,nombreCompleto: null == nombreCompleto ? _self.nombreCompleto : nombreCompleto // ignore: cast_nullable_to_non_nullable
+as String,rol: null == rol ? _self.rol : rol // ignore: cast_nullable_to_non_nullable
+as RolUsuario,idArea: freezed == idArea ? _self.idArea : idArea // ignore: cast_nullable_to_non_nullable
+as String?,activo: null == activo ? _self.activo : activo // ignore: cast_nullable_to_non_nullable
+as bool,debeCambiarContrasena: null == debeCambiarContrasena ? _self.debeCambiarContrasena : debeCambiarContrasena // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
 }
 
-/// @nodoc
-abstract class _$$PerfilImplCopyWith<$Res> implements $PerfilCopyWith<$Res> {
-  factory _$$PerfilImplCopyWith(
-    _$PerfilImpl value,
-    $Res Function(_$PerfilImpl) then,
-  ) = __$$PerfilImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    String id,
-    @JsonKey(name: 'id_tenant') String tenantId,
-    String email,
-    @JsonKey(name: 'nombre_completo') String nombreCompleto,
-    RolUsuario rol,
-    @JsonKey(name: 'id_area') String? idArea,
-    bool activo,
-    @JsonKey(name: 'debe_cambiar_contrasena') bool debeCambiarContrasena,
-  });
 }
 
-/// @nodoc
-class __$$PerfilImplCopyWithImpl<$Res>
-    extends _$PerfilCopyWithImpl<$Res, _$PerfilImpl>
-    implements _$$PerfilImplCopyWith<$Res> {
-  __$$PerfilImplCopyWithImpl(
-    _$PerfilImpl _value,
-    $Res Function(_$PerfilImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of Perfil
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? tenantId = null,
-    Object? email = null,
-    Object? nombreCompleto = null,
-    Object? rol = null,
-    Object? idArea = freezed,
-    Object? activo = null,
-    Object? debeCambiarContrasena = null,
-  }) {
-    return _then(
-      _$PerfilImpl(
-        id:
-            null == id
-                ? _value.id
-                : id // ignore: cast_nullable_to_non_nullable
-                    as String,
-        tenantId:
-            null == tenantId
-                ? _value.tenantId
-                : tenantId // ignore: cast_nullable_to_non_nullable
-                    as String,
-        email:
-            null == email
-                ? _value.email
-                : email // ignore: cast_nullable_to_non_nullable
-                    as String,
-        nombreCompleto:
-            null == nombreCompleto
-                ? _value.nombreCompleto
-                : nombreCompleto // ignore: cast_nullable_to_non_nullable
-                    as String,
-        rol:
-            null == rol
-                ? _value.rol
-                : rol // ignore: cast_nullable_to_non_nullable
-                    as RolUsuario,
-        idArea:
-            freezed == idArea
-                ? _value.idArea
-                : idArea // ignore: cast_nullable_to_non_nullable
-                    as String?,
-        activo:
-            null == activo
-                ? _value.activo
-                : activo // ignore: cast_nullable_to_non_nullable
-                    as bool,
-        debeCambiarContrasena:
-            null == debeCambiarContrasena
-                ? _value.debeCambiarContrasena
-                : debeCambiarContrasena // ignore: cast_nullable_to_non_nullable
-                    as bool,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [Perfil].
+extension PerfilPatterns on Perfil {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Perfil value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Perfil() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Perfil value)  $default,){
+final _that = this;
+switch (_that) {
+case _Perfil():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Perfil value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Perfil() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'id_tenant')  String tenantId,  String email, @JsonKey(name: 'nombre_completo')  String nombreCompleto,  RolUsuario rol, @JsonKey(name: 'id_area')  String? idArea,  bool activo, @JsonKey(name: 'debe_cambiar_contrasena')  bool debeCambiarContrasena)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Perfil() when $default != null:
+return $default(_that.id,_that.tenantId,_that.email,_that.nombreCompleto,_that.rol,_that.idArea,_that.activo,_that.debeCambiarContrasena);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'id_tenant')  String tenantId,  String email, @JsonKey(name: 'nombre_completo')  String nombreCompleto,  RolUsuario rol, @JsonKey(name: 'id_area')  String? idArea,  bool activo, @JsonKey(name: 'debe_cambiar_contrasena')  bool debeCambiarContrasena)  $default,) {final _that = this;
+switch (_that) {
+case _Perfil():
+return $default(_that.id,_that.tenantId,_that.email,_that.nombreCompleto,_that.rol,_that.idArea,_that.activo,_that.debeCambiarContrasena);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'id_tenant')  String tenantId,  String email, @JsonKey(name: 'nombre_completo')  String nombreCompleto,  RolUsuario rol, @JsonKey(name: 'id_area')  String? idArea,  bool activo, @JsonKey(name: 'debe_cambiar_contrasena')  bool debeCambiarContrasena)?  $default,) {final _that = this;
+switch (_that) {
+case _Perfil() when $default != null:
+return $default(_that.id,_that.tenantId,_that.email,_that.nombreCompleto,_that.rol,_that.idArea,_that.activo,_that.debeCambiarContrasena);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$PerfilImpl extends _Perfil {
-  const _$PerfilImpl({
-    required this.id,
-    @JsonKey(name: 'id_tenant') required this.tenantId,
-    required this.email,
-    @JsonKey(name: 'nombre_completo') required this.nombreCompleto,
-    required this.rol,
-    @JsonKey(name: 'id_area') this.idArea,
-    required this.activo,
-    @JsonKey(name: 'debe_cambiar_contrasena')
-    this.debeCambiarContrasena = false,
-  }) : super._();
 
-  factory _$PerfilImpl.fromJson(Map<String, dynamic> json) =>
-      _$$PerfilImplFromJson(json);
+class _Perfil extends Perfil {
+  const _Perfil({required this.id, @JsonKey(name: 'id_tenant') required this.tenantId, required this.email, @JsonKey(name: 'nombre_completo') required this.nombreCompleto, required this.rol, @JsonKey(name: 'id_area') this.idArea, required this.activo, @JsonKey(name: 'debe_cambiar_contrasena') this.debeCambiarContrasena = false}): super._();
+  factory _Perfil.fromJson(Map<String, dynamic> json) => _$PerfilFromJson(json);
 
-  @override
-  final String id;
-  @override
-  @JsonKey(name: 'id_tenant')
-  final String tenantId;
-  @override
-  final String email;
-  @override
-  @JsonKey(name: 'nombre_completo')
-  final String nombreCompleto;
-  @override
-  final RolUsuario rol;
-  @override
-  @JsonKey(name: 'id_area')
-  final String? idArea;
-  @override
-  final bool activo;
-  @override
-  @JsonKey(name: 'debe_cambiar_contrasena')
-  final bool debeCambiarContrasena;
+@override final  String id;
+@override@JsonKey(name: 'id_tenant') final  String tenantId;
+@override final  String email;
+@override@JsonKey(name: 'nombre_completo') final  String nombreCompleto;
+@override final  RolUsuario rol;
+@override@JsonKey(name: 'id_area') final  String? idArea;
+@override final  bool activo;
+@override@JsonKey(name: 'debe_cambiar_contrasena') final  bool debeCambiarContrasena;
 
-  @override
-  String toString() {
-    return 'Perfil(id: $id, tenantId: $tenantId, email: $email, nombreCompleto: $nombreCompleto, rol: $rol, idArea: $idArea, activo: $activo, debeCambiarContrasena: $debeCambiarContrasena)';
-  }
+/// Create a copy of Perfil
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PerfilCopyWith<_Perfil> get copyWith => __$PerfilCopyWithImpl<_Perfil>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$PerfilImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.tenantId, tenantId) ||
-                other.tenantId == tenantId) &&
-            (identical(other.email, email) || other.email == email) &&
-            (identical(other.nombreCompleto, nombreCompleto) ||
-                other.nombreCompleto == nombreCompleto) &&
-            (identical(other.rol, rol) || other.rol == rol) &&
-            (identical(other.idArea, idArea) || other.idArea == idArea) &&
-            (identical(other.activo, activo) || other.activo == activo) &&
-            (identical(other.debeCambiarContrasena, debeCambiarContrasena) ||
-                other.debeCambiarContrasena == debeCambiarContrasena));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    id,
-    tenantId,
-    email,
-    nombreCompleto,
-    rol,
-    idArea,
-    activo,
-    debeCambiarContrasena,
-  );
-
-  /// Create a copy of Perfil
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$PerfilImplCopyWith<_$PerfilImpl> get copyWith =>
-      __$$PerfilImplCopyWithImpl<_$PerfilImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$PerfilImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$PerfilToJson(this, );
 }
 
-abstract class _Perfil extends Perfil {
-  const factory _Perfil({
-    required final String id,
-    @JsonKey(name: 'id_tenant') required final String tenantId,
-    required final String email,
-    @JsonKey(name: 'nombre_completo') required final String nombreCompleto,
-    required final RolUsuario rol,
-    @JsonKey(name: 'id_area') final String? idArea,
-    required final bool activo,
-    @JsonKey(name: 'debe_cambiar_contrasena') final bool debeCambiarContrasena,
-  }) = _$PerfilImpl;
-  const _Perfil._() : super._();
-
-  factory _Perfil.fromJson(Map<String, dynamic> json) = _$PerfilImpl.fromJson;
-
-  @override
-  String get id;
-  @override
-  @JsonKey(name: 'id_tenant')
-  String get tenantId;
-  @override
-  String get email;
-  @override
-  @JsonKey(name: 'nombre_completo')
-  String get nombreCompleto;
-  @override
-  RolUsuario get rol;
-  @override
-  @JsonKey(name: 'id_area')
-  String? get idArea;
-  @override
-  bool get activo;
-  @override
-  @JsonKey(name: 'debe_cambiar_contrasena')
-  bool get debeCambiarContrasena;
-
-  /// Create a copy of Perfil
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$PerfilImplCopyWith<_$PerfilImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Perfil&&(identical(other.id, id) || other.id == id)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.email, email) || other.email == email)&&(identical(other.nombreCompleto, nombreCompleto) || other.nombreCompleto == nombreCompleto)&&(identical(other.rol, rol) || other.rol == rol)&&(identical(other.idArea, idArea) || other.idArea == idArea)&&(identical(other.activo, activo) || other.activo == activo)&&(identical(other.debeCambiarContrasena, debeCambiarContrasena) || other.debeCambiarContrasena == debeCambiarContrasena));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,tenantId,email,nombreCompleto,rol,idArea,activo,debeCambiarContrasena);
+
+@override
+String toString() {
+  return 'Perfil(id: $id, tenantId: $tenantId, email: $email, nombreCompleto: $nombreCompleto, rol: $rol, idArea: $idArea, activo: $activo, debeCambiarContrasena: $debeCambiarContrasena)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PerfilCopyWith<$Res> implements $PerfilCopyWith<$Res> {
+  factory _$PerfilCopyWith(_Perfil value, $Res Function(_Perfil) _then) = __$PerfilCopyWithImpl;
+@override @useResult
+$Res call({
+ String id,@JsonKey(name: 'id_tenant') String tenantId, String email,@JsonKey(name: 'nombre_completo') String nombreCompleto, RolUsuario rol,@JsonKey(name: 'id_area') String? idArea, bool activo,@JsonKey(name: 'debe_cambiar_contrasena') bool debeCambiarContrasena
+});
+
+
+
+
+}
+/// @nodoc
+class __$PerfilCopyWithImpl<$Res>
+    implements _$PerfilCopyWith<$Res> {
+  __$PerfilCopyWithImpl(this._self, this._then);
+
+  final _Perfil _self;
+  final $Res Function(_Perfil) _then;
+
+/// Create a copy of Perfil
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? tenantId = null,Object? email = null,Object? nombreCompleto = null,Object? rol = null,Object? idArea = freezed,Object? activo = null,Object? debeCambiarContrasena = null,}) {
+  return _then(_Perfil(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
+as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,nombreCompleto: null == nombreCompleto ? _self.nombreCompleto : nombreCompleto // ignore: cast_nullable_to_non_nullable
+as String,rol: null == rol ? _self.rol : rol // ignore: cast_nullable_to_non_nullable
+as RolUsuario,idArea: freezed == idArea ? _self.idArea : idArea // ignore: cast_nullable_to_non_nullable
+as String?,activo: null == activo ? _self.activo : activo // ignore: cast_nullable_to_non_nullable
+as bool,debeCambiarContrasena: null == debeCambiarContrasena ? _self.debeCambiarContrasena : debeCambiarContrasena // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+// dart format on

@@ -6,7 +6,7 @@ part of 'insumo.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$InsumoImpl _$$InsumoImplFromJson(Map<String, dynamic> json) => _$InsumoImpl(
+_Insumo _$InsumoFromJson(Map<String, dynamic> json) => _Insumo(
   id: json['id'] as String,
   nombre: json['nombre'] as String,
   descripcion: json['descripcion'] as String?,
@@ -18,15 +18,14 @@ _$InsumoImpl _$$InsumoImplFromJson(Map<String, dynamic> json) => _$InsumoImpl(
   activo: json['activo'] as bool,
 );
 
-Map<String, dynamic> _$$InsumoImplToJson(_$InsumoImpl instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'nombre': instance.nombre,
-      'descripcion': instance.descripcion,
-      'unidad': instance.unidad,
-      'stock': instance.stock,
-      'stock_minimo': instance.stockMinimo,
-      'id_proveedor': instance.idProveedor,
-      'proveedor_nombre': instance.proveedorNombre,
-      'activo': instance.activo,
-    };
+Map<String, dynamic> _$InsumoToJson(_Insumo instance) => <String, dynamic>{
+  'id': instance.id,
+  'nombre': instance.nombre,
+  'descripcion': instance.descripcion,
+  'unidad': instance.unidad,
+  'stock': instance.stock,
+  'stock_minimo': instance.stockMinimo,
+  'id_proveedor': instance.idProveedor,
+  'proveedor_nombre': instance.proveedorNombre,
+  'activo': instance.activo,
+};

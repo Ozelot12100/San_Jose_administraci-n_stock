@@ -21,7 +21,7 @@ dependencies:
   go_router: ^17.3.0
 
   # Modelos inmutables + JSON
-  freezed_annotation: ^2.4.4
+  freezed_annotation: ^3.1.0
   json_annotation: ^4.9.0
 
   # Utilidades
@@ -41,7 +41,7 @@ dev_dependencies:
 
   # Generación de código (solo modelos freezed/json)
   build_runner: ^2.4.13
-  freezed: ^2.5.7
+  freezed: ^3.2.5
   json_serializable: ^6.8.0
 
   # Tests
