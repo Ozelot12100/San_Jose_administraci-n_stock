@@ -6,7 +6,7 @@
 -- =====================================================================
 begin;
 set local search_path = public, extensions;
-select plan(39);
+select plan(47);
 
 -- Tablas y vista
 select has_table('public', 'tenants',     'existe tabla tenants');
@@ -54,6 +54,17 @@ select has_column ('public', 'perfiles',    'debe_cambiar_contrasena','perfiles.
 -- Constraints de dominio críticas
 select col_has_check('public', 'insumos', 'stock',       'insumos.stock tiene CHECK (>= 0)');
 select col_has_check('public', 'movimientos', 'cantidad', 'movimientos.cantidad tiene CHECK (> 0)');
+
+-- Topes de longitud/magnitud (0004): la red de la BD contra datos absurdos
+-- aunque el cliente no valide (API directa, clientes viejos).
+select ok(exists(select 1 from pg_constraint where conname = 'tenants_nombre_max'),        'tenants.nombre con tope de longitud');
+select ok(exists(select 1 from pg_constraint where conname = 'areas_nombre_max'),          'areas.nombre con tope de longitud');
+select ok(exists(select 1 from pg_constraint where conname = 'proveedores_nombre_max'),    'proveedores.nombre con tope de longitud');
+select ok(exists(select 1 from pg_constraint where conname = 'proveedores_telefono_max'),  'proveedores.telefono con tope de longitud');
+select ok(exists(select 1 from pg_constraint where conname = 'perfiles_nombre_max'),       'perfiles.nombre_completo con tope de longitud');
+select ok(exists(select 1 from pg_constraint where conname = 'insumos_nombre_max'),        'insumos.nombre con tope de longitud');
+select ok(exists(select 1 from pg_constraint where conname = 'insumos_unidad_max'),        'insumos.unidad con tope de longitud');
+select ok(exists(select 1 from pg_constraint where conname = 'movimientos_cantidad_max'),  'movimientos.cantidad con tope de magnitud');
 
 -- Índices de las rutas de consulta calientes
 select has_index('public', 'movimientos', 'movimientos_tenant_fecha_idx',  'índice movimientos (tenant, fecha)');

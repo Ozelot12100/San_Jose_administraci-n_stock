@@ -83,6 +83,11 @@ void main() {
       expect(decidirRedirect(SesionActiva(_empleado), '/insumos'), isNull);
       expect(decidirRedirect(SesionActiva(_empleado), '/movimientos'), isNull);
     });
+
+    test('/cuenta es para todos los roles (no es ruta de admin)', () {
+      expect(decidirRedirect(SesionActiva(_empleado), '/cuenta'), isNull);
+      expect(decidirRedirect(SesionActiva(_admin), '/cuenta'), isNull);
+    });
   });
 
   group('rutas solo-admin', () {

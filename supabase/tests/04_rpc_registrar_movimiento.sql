@@ -6,7 +6,7 @@
 -- =====================================================================
 begin;
 set local search_path = public, extensions;
-select plan(18);
+select plan(19);
 
 select tests.fixture_base();
 
@@ -62,6 +62,12 @@ select throws_matching($$
     select public.registrar_movimiento(
         tests.insumo_guantes(), 'salida', -5, tests.area_almacen(), null)
 $$, 'cantidad_invalida', 'cantidad negativa rechazada');
+
+-- Tope de sanidad (0004): un typo con dígitos de más no entra al ledger.
+select throws_matching($$
+    select public.registrar_movimiento(
+        tests.insumo_guantes(), 'entrada', 1000001, tests.area_almacen(), null)
+$$, 'movimientos_cantidad_max', 'cantidad de más de un millón rechazada (typo de dígitos)');
 
 select throws_matching($$
     select public.registrar_movimiento(

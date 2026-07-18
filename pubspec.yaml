@@ -26,6 +26,7 @@ dependencies:
 
   # Utilidades
   intl: ^0.20.2
+  shared_preferences: ^2.5.3 # preferencia de tema (en web: localStorage)
 
   # Reportes client-side (PWA-friendly)
   pdf: ^3.11.1

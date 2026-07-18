@@ -7,6 +7,7 @@ import '../../../shared/widgets/ui.dart';
 import '../../auth/presentation/sesion_controller.dart';
 import '../data/insumos_repo.dart';
 import '../domain/insumo.dart';
+import 'ajustar_stock_dialog.dart';
 import 'insumo_form_dialog.dart';
 
 class _BusquedaNotifier extends Notifier<String> {
@@ -203,12 +204,15 @@ class _TarjetaInsumo extends ConsumerWidget {
                 switch (accion) {
                   case 'editar':
                     await mostrarInsumoForm(context, ref, insumo: insumo);
+                  case 'ajustar':
+                    await mostrarAjustarStock(context, ref, insumo: insumo);
                   case 'desactivar':
                     await _confirmarDesactivar(context, ref);
                 }
               },
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'editar', child: Text('Editar')),
+                PopupMenuItem(value: 'ajustar', child: Text('Ajustar stock')),
                 PopupMenuItem(value: 'desactivar', child: Text('Desactivar')),
               ],
             )

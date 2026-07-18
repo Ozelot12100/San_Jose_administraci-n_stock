@@ -61,3 +61,15 @@ void mostrarError(BuildContext context, Object error) {
 void mostrarExito(BuildContext context, String mensaje) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
 }
+
+/// Aviso no-error (p. ej. "quedó bajo mínimo"): informa sin alarmar, pero
+/// se distingue del éxito neutro.
+void mostrarAviso(BuildContext context, String mensaje) {
+  final colores = Theme.of(context).colorScheme;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(mensaje, style: TextStyle(color: colores.onTertiaryContainer)),
+      backgroundColor: colores.tertiaryContainer,
+    ),
+  );
+}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/validadores.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/ui.dart';
 import '../data/catalogos_repo.dart';
@@ -58,29 +59,43 @@ class AreasScreen extends ConsumerWidget {
   Future<void> _editarNombre(BuildContext context, WidgetRef ref,
       {Area? area}) async {
     final controller = TextEditingController(text: area?.nombre ?? '');
+    final formKey = GlobalKey<FormState>();
     try {
+      // Un Form de verdad: un nombre vacío ya no cierra el diálogo en
+      // silencio (antes parecía que guardaba y no guardaba nada).
       final nombre = await showDialog<String>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(area == null ? 'Nueva área' : 'Renombrar área'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Nombre'),
-            onSubmitted: (v) => Navigator.pop(ctx, v),
-          ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, controller.text),
-              child: const Text('Guardar'),
+        builder: (ctx) {
+          void guardar() {
+            if (formKey.currentState!.validate()) {
+              Navigator.pop(ctx, controller.text.trim());
+            }
+          }
+
+          return AlertDialog(
+            title: Text(area == null ? 'Nueva área' : 'Renombrar área'),
+            content: Form(
+              key: formKey,
+              child: TextFormField(
+                controller: controller,
+                autofocus: true,
+                decoration: const InputDecoration(
+                    labelText: 'Nombre *', counterText: ''),
+                maxLength: Limites.nombreMax,
+                validator: validarNombre,
+                onFieldSubmitted: (_) => guardar(),
+              ),
             ),
-          ],
-        ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancelar')),
+              FilledButton(onPressed: guardar, child: const Text('Guardar')),
+            ],
+          );
+        },
       );
-      if (nombre == null || nombre.trim().isEmpty || !context.mounted) return;
+      if (nombre == null || !context.mounted) return;
       try {
         final repo = ref.read(catalogosRepoProvider);
         if (area == null) {

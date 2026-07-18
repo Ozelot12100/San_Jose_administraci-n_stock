@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/validadores.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../auth/presentation/sesion_controller.dart';
 import '../../catalogos/data/catalogos_repo.dart';
 import '../../insumos/data/insumos_repo.dart';
+import '../../insumos/domain/insumo.dart';
 import '../data/movimientos_repo.dart';
 import '../domain/movimiento.dart';
 
@@ -48,14 +50,61 @@ class _MovimientoFormDialogState extends ConsumerState<_MovimientoFormDialog> {
     super.dispose();
   }
 
+  /// El insumo elegido, con su stock actual (de la misma caché que llenó el
+  /// dropdown): sirve para la confirmación de salida grande y el aviso de
+  /// bajo mínimo sin otro viaje a la red.
+  Insumo? get _insumoElegido {
+    final lista = ref.read(insumosProvider).value;
+    if (lista == null || _idInsumo == null) return null;
+    for (final i in lista) {
+      if (i.id == _idInsumo) return i;
+    }
+    return null;
+  }
+
+  /// Una salida de más de la mitad del stock suele ser un typo: se confirma
+  /// mostrando las cifras. Foco inicial en Cancelar (la opción segura).
+  Future<bool> _confirmarSalidaGrande(Insumo insumo, int cantidad) async {
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Confirmar salida grande?'),
+        content: Text('Vas a sacar $cantidad de las ${insumo.stock} '
+            '${insumo.unidad ?? 'unidades'} que hay de "${insumo.nombre}".'),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sí, registrar'),
+          ),
+        ],
+      ),
+    );
+    return confirmado ?? false;
+  }
+
   Future<void> _registrar() async {
     if (!_formKey.currentState!.validate()) return;
+    final cantidad = int.parse(_cantidadCtrl.text);
+    final insumo = _insumoElegido;
+
+    if (_tipo == TipoMovimiento.salida &&
+        insumo != null &&
+        esSalidaGrande(stock: insumo.stock, cantidad: cantidad)) {
+      if (!await _confirmarSalidaGrande(insumo, cantidad)) return;
+      if (!mounted) return;
+    }
+
     setState(() => _enviando = true);
     try {
       await ref.read(movimientosRepoProvider).registrar(
             idInsumo: _idInsumo!,
             tipo: _tipo,
-            cantidad: int.parse(_cantidadCtrl.text),
+            cantidad: cantidad,
             idArea: _idArea!,
             observaciones:
                 _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
@@ -67,7 +116,21 @@ class _MovimientoFormDialogState extends ConsumerState<_MovimientoFormDialog> {
       widget.alRegistrar();
       if (mounted) {
         Navigator.pop(context);
-        mostrarExito(context, 'Movimiento registrado.');
+        // Si la salida dejó el insumo en su punto de reorden (o debajo),
+        // avisar aquí evita descubrirlo hasta el próximo pedido urgente.
+        if (_tipo == TipoMovimiento.salida &&
+            insumo != null &&
+            quedaBajoMinimo(
+              stock: insumo.stock,
+              cantidad: cantidad,
+              stockMinimo: insumo.stockMinimo,
+            )) {
+          mostrarAviso(context,
+              'Registrado. "${insumo.nombre}" quedó bajo mínimo '
+              '(${insumo.stock - cantidad} de ${insumo.stockMinimo}).');
+        } else {
+          mostrarExito(context, 'Movimiento registrado.');
+        }
       }
     } catch (e) {
       if (mounted) mostrarError(context, e);
@@ -159,10 +222,14 @@ class _MovimientoFormDialogState extends ConsumerState<_MovimientoFormDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _cantidadCtrl,
-                  decoration: const InputDecoration(labelText: 'Cantidad *'),
+                  decoration: const InputDecoration(
+                      labelText: 'Cantidad *', counterText: ''),
                   keyboardType: TextInputType.number,
-                  validator: (v) =>
-                      (int.tryParse(v ?? '') ?? 0) <= 0 ? 'Mayor a 0' : null,
+                  // En web keyboardType no restringe nada: el formatter es
+                  // el que de verdad impide letras, signos y decimales.
+                  inputFormatters: [soloDigitos],
+                  maxLength: 6,
+                  validator: validarCantidad,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(

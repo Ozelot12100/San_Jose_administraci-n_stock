@@ -101,19 +101,35 @@ class _LayoutEscritorio extends ConsumerWidget {
                   ),
                   Divider(color: tema.colorScheme.outlineVariant),
                   if (perfil != null)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(perfil.nombreCompleto,
-                              style: tema.textTheme.titleSmall,
-                              overflow: TextOverflow.ellipsis),
-                          Text(
-                            perfil.esAdmin ? 'Administrador' : 'Empleado',
-                            style: tema.textTheme.bodySmall,
-                          ),
-                        ],
+                    // El bloque de identidad lleva a Mi cuenta, como el área
+                    // de usuario del sidebar de family-hub.
+                    InkWell(
+                      onTap: () => context.go('/cuenta'),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(perfil.nombreCompleto,
+                                      style: tema.textTheme.titleSmall,
+                                      overflow: TextOverflow.ellipsis),
+                                  Text(
+                                    perfil.esAdmin
+                                        ? 'Administrador'
+                                        : 'Empleado',
+                                    style: tema.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.manage_accounts_outlined,
+                                size: 20,
+                                color: tema.colorScheme.onSurfaceVariant),
+                          ],
+                        ),
                       ),
                     ),
                   Padding(
@@ -227,10 +243,12 @@ class _LayoutMovil extends ConsumerWidget {
           ],
         ),
         actions: [
+          // Mi cuenta agrupa perfil, tema y cerrar sesión: un solo action
+          // en vez de un logout suelto imposible de deshacer por error.
           IconButton(
-            tooltip: 'Cerrar sesión',
-            icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(sesionProvider.notifier).cerrarSesion(),
+            tooltip: 'Mi cuenta',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => context.go('/cuenta'),
           ),
         ],
       ),

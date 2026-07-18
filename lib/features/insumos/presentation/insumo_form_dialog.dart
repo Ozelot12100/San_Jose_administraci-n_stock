@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/validadores.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../catalogos/data/catalogos_repo.dart';
 import '../../movimientos/data/movimientos_repo.dart';
@@ -113,9 +114,10 @@ class _InsumoFormDialogState extends ConsumerState<_InsumoFormDialog> {
               children: [
                 TextFormField(
                   controller: _nombreCtrl,
-                  decoration: const InputDecoration(labelText: 'Nombre *'),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Obligatorio' : null,
+                  decoration: const InputDecoration(
+                      labelText: 'Nombre *', counterText: ''),
+                  maxLength: Limites.nombreMax,
+                  validator: validarNombre,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -126,7 +128,8 @@ class _InsumoFormDialogState extends ConsumerState<_InsumoFormDialog> {
                 TextFormField(
                   controller: _unidadCtrl,
                   decoration: const InputDecoration(
-                      labelText: 'Unidad (caja, pieza...)'),
+                      labelText: 'Unidad (caja, pieza...)', counterText: ''),
+                  maxLength: Limites.unidadMax,
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -134,11 +137,12 @@ class _InsumoFormDialogState extends ConsumerState<_InsumoFormDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _minimoCtrl,
-                        decoration:
-                            const InputDecoration(labelText: 'Stock mínimo *'),
+                        decoration: const InputDecoration(
+                            labelText: 'Stock mínimo *', counterText: ''),
                         keyboardType: TextInputType.number,
-                        validator: (v) =>
-                            (int.tryParse(v ?? '') ?? -1) < 0 ? '>= 0' : null,
+                        inputFormatters: [soloDigitos],
+                        maxLength: 6,
+                        validator: validarEnteroDeStock,
                       ),
                     ),
                     if (esNuevo) ...[
@@ -147,10 +151,11 @@ class _InsumoFormDialogState extends ConsumerState<_InsumoFormDialog> {
                         child: TextFormField(
                           controller: _stockInicialCtrl,
                           decoration: const InputDecoration(
-                              labelText: 'Stock inicial'),
+                              labelText: 'Stock inicial', counterText: ''),
                           keyboardType: TextInputType.number,
-                          validator: (v) =>
-                              (int.tryParse(v ?? '') ?? -1) < 0 ? '>= 0' : null,
+                          inputFormatters: [soloDigitos],
+                          maxLength: 6,
+                          validator: validarEnteroDeStock,
                         ),
                       ),
                     ],
