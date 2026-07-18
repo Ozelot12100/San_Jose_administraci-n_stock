@@ -122,71 +122,93 @@ class _BarraFiltros extends ConsumerWidget {
         ? 'Todas las fechas'
         : '${fechaCorta(filtro.desdeUtc!)} — ${fechaCorta(filtro.hastaUtc!)}';
 
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        ActionChip(
-          avatar: const Icon(Icons.calendar_today_outlined, size: 16),
-          label: Text(rangoTexto),
-          onPressed: () async {
-            final rango = await showDateRangePicker(
-              context: context,
-              firstDate: DateTime(2020),
-              lastDate: DateTime.now(),
-              initialDateRange: filtro.desdeUtc == null
-                  ? null
-                  : DateTimeRange(
-                      start: filtro.desdeUtc!.toLocal(),
-                      end: filtro.hastaUtc!.toLocal()),
-            );
-            if (rango == null) return;
-            final utc = rangoLocalAUtc(rango.start, rango.end);
-            ref.read(_filtroProvider.notifier).fijar(FiltroMovimientos(
-              desdeUtc: utc.desdeUtc,
-              hastaUtc: utc.hastaUtc,
-              tipo: filtro.tipo,
-            ));
-          },
-        ),
-        // Chips tintados con el color semántico de cada tipo.
-        for (final tipo in TipoMovimiento.values)
-          Builder(builder: (context) {
-            final e = estiloDe(context, tipo);
-            final sel = filtro.tipo == tipo;
-            return FilterChip(
-              label: Text(tipo.etiqueta),
-              selected: sel,
-              showCheckmark: false,
-              avatar: Icon(e.icono, size: 15, color: e.color),
-              backgroundColor: e.fondo,
-              selectedColor: e.fondo,
-              side: BorderSide(
-                  color: sel ? e.color : Colors.transparent,
-                  width: sel ? 1.5 : 1),
-              labelStyle: Theme.of(context)
-                  .textTheme
-                  .labelLarge
-                  ?.copyWith(color: e.color),
-              onSelected: (v) {
-                ref.read(_filtroProvider.notifier).fijar(FiltroMovimientos(
-                  desdeUtc: filtro.desdeUtc,
-                  hastaUtc: filtro.hastaUtc,
-                  tipo: v ? tipo : null,
-                ));
-              },
-            );
-          }),
-        if (filtro.desdeUtc != null || filtro.tipo != null)
-          IconButton(
-            tooltip: 'Limpiar filtros',
-            icon: const Icon(Icons.filter_alt_off_outlined, size: 20),
-            onPressed: () => ref
-                .read(_filtroProvider.notifier)
-                .fijar(const FiltroMovimientos()),
+    final tema = Theme.of(context);
+
+    // Una sola fila con scroll horizontal (el patrón de filtros de móvil):
+    // el Wrap anterior partía los chips en dos renglones desiguales. Los
+    // chips van NEUTROS en reposo y solo el filtro activo se enciende con
+    // su color semántico — antes los tres estaban pintados siempre y
+    // parecían alertas permanentes.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: [
+          ActionChip(
+            avatar: Icon(Icons.calendar_today_outlined,
+                size: 16, color: tema.colorScheme.onSurfaceVariant),
+            label: Text(rangoTexto),
+            labelStyle: tema.textTheme.labelLarge
+                ?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+            side: BorderSide(color: tema.colorScheme.outlineVariant),
+            backgroundColor: Colors.transparent,
+            onPressed: () async {
+              final rango = await showDateRangePicker(
+                context: context,
+                firstDate: DateTime(2020),
+                lastDate: DateTime.now(),
+                initialDateRange: filtro.desdeUtc == null
+                    ? null
+                    : DateTimeRange(
+                        start: filtro.desdeUtc!.toLocal(),
+                        end: filtro.hastaUtc!.toLocal()),
+              );
+              if (rango == null) return;
+              final utc = rangoLocalAUtc(rango.start, rango.end);
+              ref.read(_filtroProvider.notifier).fijar(FiltroMovimientos(
+                desdeUtc: utc.desdeUtc,
+                hastaUtc: utc.hastaUtc,
+                tipo: filtro.tipo,
+              ));
+            },
           ),
-      ],
+          for (final tipo in TipoMovimiento.values)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Builder(builder: (context) {
+                final e = estiloDe(context, tipo);
+                final sel = filtro.tipo == tipo;
+                return FilterChip(
+                  label: Text(tipo.etiqueta),
+                  selected: sel,
+                  showCheckmark: false,
+                  avatar: Icon(e.icono,
+                      size: 15,
+                      color:
+                          sel ? e.color : tema.colorScheme.onSurfaceVariant),
+                  backgroundColor: Colors.transparent,
+                  selectedColor: e.fondo,
+                  side: BorderSide(
+                      color: sel ? e.color : tema.colorScheme.outlineVariant,
+                      width: sel ? 1.5 : 1),
+                  labelStyle: tema.textTheme.labelLarge?.copyWith(
+                    color:
+                        sel ? e.color : tema.colorScheme.onSurfaceVariant,
+                    fontWeight: sel ? FontWeight.w600 : null,
+                  ),
+                  onSelected: (v) {
+                    ref.read(_filtroProvider.notifier).fijar(FiltroMovimientos(
+                      desdeUtc: filtro.desdeUtc,
+                      hastaUtc: filtro.hastaUtc,
+                      tipo: v ? tipo : null,
+                    ));
+                  },
+                );
+              }),
+            ),
+          if (filtro.desdeUtc != null || filtro.tipo != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: IconButton(
+                tooltip: 'Limpiar filtros',
+                icon: const Icon(Icons.filter_alt_off_outlined, size: 20),
+                onPressed: () => ref
+                    .read(_filtroProvider.notifier)
+                    .fijar(const FiltroMovimientos()),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
