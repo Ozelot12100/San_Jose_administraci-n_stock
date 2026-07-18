@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1A237E">
+  <title>Sin conexión — Inventario San José</title>
+  <!-- Sin fuentes ni scripts externos: esta pagina tiene que verse justo cuando
+       no hay red, asi que solo usa lo que el sistema ya tiene. El boton es un
+       enlace y no JS porque el CSP no permite scripts en linea. -->
+  <style>
+    :root { --indigo: #1A237E; --fondo: #F5F6FA; --borde: #E2E5EC; --texto: #191C1F; --suave: #454652; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: var(--fondo); color: var(--texto); padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .tarjeta {
+      background: #fff; border: 1px solid var(--borde); border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(20, 30, 80, 0.06);
+      padding: 40px 32px; max-width: 420px; width: 100%; text-align: center;
+    }
+    .marca {
+      width: 56px; height: 56px; border-radius: 12px; background: var(--indigo);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;
+    }
+    .marca svg { width: 30px; height: 30px; fill: #fff; }
+    h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 12px; }
+    p { font-size: 15px; line-height: 1.55; color: var(--suave); margin: 0 0 28px; }
+    a.boton {
+      display: block; background: var(--indigo); color: #fff; text-decoration: none;
+      font-size: 15px; font-weight: 600; padding: 14px 20px; border-radius: 12px;
+    }
+    .nota { font-size: 13px; color: var(--suave); margin: 20px 0 0; }
+  </style>
+</head>
+<body>
+  <main class="tarjeta">
+    <div class="marca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    </div>
+    <h1>Sin conexión</h1>
+    <p>
+      El inventario necesita internet para mostrarte datos actualizados y evitar
+      que dos personas registren el mismo movimiento a la vez.
+    </p>
+    <a class="boton" href="/">Reintentar</a>
+    <p class="nota">Revisa el wifi o los datos móviles y vuelve a intentarlo.</p>
+  </main>
+</body>
+</html>

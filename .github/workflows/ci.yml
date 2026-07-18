@@ -1,0 +1,56 @@
+# CI del monorepo: base de datos (pgTAP), Edge Functions (Deno) y PWA
+# (Flutter). Los tres jobs corren en paralelo; cualquiera en rojo bloquea.
+# Las claves reales NUNCA entran al CI: el build usa valores dummy.
+name: ci
+
+on:
+  push:
+    branches: [main, rebuild]
+  pull_request:
+
+jobs:
+  db:
+    name: Base de datos (pgTAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Levantar Postgres local con migraciones y seed
+        run: supabase db start
+      - name: Suite pgTAP
+        run: supabase test db
+
+  functions:
+    name: Edge Functions (Deno)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Tests de handlers
+        working-directory: supabase/functions
+        run: deno test --allow-env
+
+  flutter:
+    name: PWA (Flutter)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.2
+          cache: true
+      - run: flutter pub get
+      - name: Regenerar código (freezed/json_serializable)
+        run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build web (solo valida compilación; claves dummy)
+        run: >
+          flutter build web --release --no-web-resources-cdn
+          --dart-define=SUPABASE_URL=https://ci.invalid
+          --dart-define=SUPABASE_ANON_KEY=clave-dummy-ci
