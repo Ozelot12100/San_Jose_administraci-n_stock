@@ -8,6 +8,7 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/sesion_controller.dart';
 import '../features/catalogos/presentation/areas_screen.dart';
 import '../features/catalogos/presentation/proveedores_screen.dart';
+import '../features/cuenta/presentation/cuenta_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/insumos/presentation/insumos_screen.dart';
 import '../features/layout/shell_scaffold.dart';
@@ -91,6 +92,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/reportes',
             builder: (_, _) => const ReportesScreen(),
           ),
+          GoRoute(path: '/cuenta', builder: (_, _) => const CuentaScreen()),
         ],
       ),
     ],

@@ -7,6 +7,7 @@ import '../../auth/domain/perfil.dart';
 import '../../auth/presentation/sesion_controller.dart';
 import '../../catalogos/data/catalogos_repo.dart';
 import '../data/usuarios_repo.dart';
+import 'campo_contrasena_temporal.dart';
 import 'usuario_form_dialog.dart';
 
 class UsuariosScreen extends ConsumerWidget {
@@ -186,17 +187,19 @@ class _TarjetaUsuario extends ConsumerWidget {
 
   Future<void> _resetearContrasena(BuildContext context, WidgetRef ref) async {
     final controller = TextEditingController();
+    final formKey = GlobalKey<FormState>();
     try {
+      // Form de verdad: un reset con contraseña vacía o corta ya no viaja
+      // al servidor solo para volver rechazado.
       final password = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text('Restablecer contraseña de ${perfil.nombreCompleto}'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Contraseña temporal (mínimo 8)',
-              helperText: 'El usuario deberá cambiarla al entrar.',
+          content: Form(
+            key: formKey,
+            child: SizedBox(
+              width: 400,
+              child: CampoContrasenaTemporal(controller: controller),
             ),
           ),
           actions: [
@@ -204,7 +207,11 @@ class _TarjetaUsuario extends ConsumerWidget {
                 onPressed: () => Navigator.pop(ctx),
                 child: const Text('Cancelar')),
             FilledButton(
-              onPressed: () => Navigator.pop(ctx, controller.text),
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(ctx, controller.text);
+                }
+              },
               child: const Text('Restablecer'),
             ),
           ],

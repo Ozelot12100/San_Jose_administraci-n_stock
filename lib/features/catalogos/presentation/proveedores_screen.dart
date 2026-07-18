@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/validadores.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../../shared/widgets/ui.dart';
 import '../data/catalogos_repo.dart';
@@ -203,15 +204,19 @@ class _ProveedorFormDialogState extends ConsumerState<_ProveedorFormDialog> {
             children: [
               TextFormField(
                 controller: _nombreCtrl,
-                decoration: const InputDecoration(labelText: 'Nombre *'),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Obligatorio' : null,
+                decoration: const InputDecoration(
+                    labelText: 'Nombre *', counterText: ''),
+                maxLength: Limites.nombreMax,
+                validator: validarNombre,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _telefonoCtrl,
-                decoration: const InputDecoration(labelText: 'Teléfono'),
+                decoration: const InputDecoration(
+                    labelText: 'Teléfono', counterText: ''),
                 keyboardType: TextInputType.phone,
+                maxLength: Limites.telefonoMax,
+                validator: validarTelefono,
               ),
               const SizedBox(height: 12),
               TextFormField(

@@ -110,6 +110,20 @@ class SesionController extends Notifier<SesionEstado> {
     await client.rpc('marcar_contrasena_cambiada');
     await _cargarPerfil();
   }
+
+  /// Cambio VOLUNTARIO (pantalla Mi cuenta): reautentica con la contraseña
+  /// actual antes de cambiarla. En una PC compartida de la clínica, una
+  /// sesión abierta no debe bastar para apropiarse de la cuenta.
+  Future<void> cambiarContrasenaVerificando({
+    required String actual,
+    required String nueva,
+  }) async {
+    final client = ref.read(supabaseProvider);
+    final email = client.auth.currentUser?.email;
+    if (email == null) throw StateError('Sin sesión activa');
+    await client.auth.signInWithPassword(email: email, password: actual);
+    await cambiarContrasena(nueva);
+  }
 }
 
 final sesionProvider =
