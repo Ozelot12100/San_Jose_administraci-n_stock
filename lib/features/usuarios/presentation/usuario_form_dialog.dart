@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/validadores.dart';
 import '../../../shared/widgets/async_value_view.dart';
 import '../../auth/domain/perfil.dart';
 import '../../catalogos/data/catalogos_repo.dart';
 import '../data/usuarios_repo.dart';
+import 'campo_contrasena_temporal.dart';
 
 Future<void> mostrarUsuarioForm(BuildContext context, WidgetRef ref,
     {Perfil? perfil}) {
@@ -102,10 +104,10 @@ class _UsuarioFormDialogState extends ConsumerState<_UsuarioFormDialog> {
               children: [
                 TextFormField(
                   controller: _nombreCtrl,
-                  decoration:
-                      const InputDecoration(labelText: 'Nombre completo *'),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Obligatorio' : null,
+                  decoration: const InputDecoration(
+                      labelText: 'Nombre completo *', counterText: ''),
+                  maxLength: Limites.nombreMax,
+                  validator: validarNombre,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -113,22 +115,15 @@ class _UsuarioFormDialogState extends ConsumerState<_UsuarioFormDialog> {
                   enabled: _esAlta, // el correo es la identidad: no se edita
                   decoration: const InputDecoration(labelText: 'Correo *'),
                   keyboardType: TextInputType.emailAddress,
-                  validator: (v) => (v == null || !v.contains('@'))
-                      ? 'Correo inválido'
-                      : null,
+                  // Misma vara que la Edge Function: 'a@b' se rechaza aquí,
+                  // no después del viaje al servidor.
+                  validator: validarEmail,
                 ),
                 if (_esAlta) ...[
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _passwordCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Contraseña temporal *',
-                      helperText: 'Deberá cambiarla en su primer acceso.',
-                    ),
-                    validator: (v) => (v == null || v.length < 8)
-                        ? 'Mínimo 8 caracteres'
-                        : null,
-                  ),
+                  // Visible a propósito: es temporal, el admin la dicta o la
+                  // copia. El generador evita el clásico "12345678".
+                  CampoContrasenaTemporal(controller: _passwordCtrl),
                 ],
                 const SizedBox(height: 12),
                 DropdownButtonFormField<RolUsuario>(

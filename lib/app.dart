@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/tema_controller.dart';
 import 'core/theme.dart';
 import 'routing/router.dart';
 
@@ -16,7 +17,7 @@ class App extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.claro(),
       darkTheme: AppTheme.oscuro(),
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(temaProvider),
       routerConfig: router,
     );
   }
